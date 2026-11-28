@@ -5,6 +5,11 @@ a package patch release never changes a score.
 
 
 ## Unreleased
+- `scripts/paper_table.py` rebuilds the paper's baselines table into `results/v4.0/` (alerts in the
+  submission format, and `baselines.csv`); `baselines/imanom.py`, the import baseline, added (it was
+  missing from the earlier commit). The scorer also reports how many moved copies catch as many and
+  the best copy in each shifted year. README leads with the paper's four baselines; the 1.2.0 table
+  moves under Earlier releases.
 - Protocol v4.0 (`gridshedwatch/verify.py`), now the default for `score-alerts`: no alert budget; alerts
   within 24 h of the first alert of a run on a grid count as one (runs do not chain); false alarms
   counted on every grid except within a week either side of each load shed or masked emergency; catches by storm and before the operator's first notice; storm-hit quiet grids alerted; and

@@ -460,7 +460,8 @@ def chance_v3(st: dict, level: str, events, rng, mode: str = "season", shifts: i
     mode "season" (v3.0): by a whole number of years (config.SEASON_SHIFT_YEARS) plus a uniform offset
     of up to SEASON_SHIFT_DAYS, wrapped modulo 6 years, so season, rate and clustering are kept.
     mode "any" (v2.0): to a uniformly random time in the scored period.
-    Returns per-shift catches (mean over seeds) for `caught` and `caught_pre`, and pre-onset leads."""
+    Returns per-shift catches (mean over seeds) for `caught` and `caught_pre`, pre-onset leads and each
+    shift's whole years (`years`, season mode)."""
     from .config import SEASON_SHIFT_DAYS, SEASON_SHIFT_YEARS
     shifts = shifts or CHANCE_SHIFTS
     Y = 8760.0
@@ -470,8 +471,8 @@ def chance_v3(st: dict, level: str, events, rng, mode: str = "season", shifts: i
     before, after = WINDOW[level]
     # One shift per draw, shared by every grid: events of one storm on several grids stay together, so
     # the null keeps their dependence (deviation 2026-11-07).
-    yrs = Y * rng.integers(SEASON_SHIFT_YEARS[0], SEASON_SHIFT_YEARS[1] + 1, shifts) \
-        + rng.uniform(-24 * SEASON_SHIFT_DAYS, 24 * SEASON_SHIFT_DAYS, shifts)
+    whole = rng.integers(SEASON_SHIFT_YEARS[0], SEASON_SHIFT_YEARS[1] + 1, shifts)
+    yrs = Y * whole + rng.uniform(-24 * SEASON_SHIFT_DAYS, 24 * SEASON_SHIFT_DAYS, shifts)
     frac = rng.uniform(0, 1, shifts)
     for g, evs in by_ev.items():
         tb = data.timebase(g)
@@ -499,7 +500,7 @@ def chance_v3(st: dict, level: str, events, rng, mode: str = "season", shifts: i
                 tot += (c_pre if level == "watch" else win.any(axis=1)) / len(seeds)
                 ld = np.where(pre, d, -np.inf).max(axis=1)
                 leads.extend(ld[np.isfinite(ld)].tolist())
-    return dict(caught=tot, caught_pre=tot_pre, leads=np.array(leads))
+    return dict(caught=tot, caught_pre=tot_pre, leads=np.array(leads), years=whole)
 
 
 def clopper_pearson(x: int, n: int, a: float = 0.05) -> tuple:

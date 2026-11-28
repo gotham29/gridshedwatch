@@ -147,8 +147,11 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
                storm_quiet_all_alerted_pct=round(100 * every.mean()), storm_quiet_all_n=len(every))
     if chance:
         st_ev = {kg: v for kg, v in raw.items() if kg[1] in {e["grid"] for e in t1}}
-        c = benchmark.chance_v3(st_ev, "watch", t1, np.random.default_rng(seed))["caught"]
+        ch = benchmark.chance_v3(st_ev, "watch", t1, np.random.default_rng(seed))
+        c = ch["caught"]
         out.update(chance_mean=round(float(c.mean()), 2),
+                   chance_as_many=int((c >= out["caught"] - 1e-9).sum()),
+                   chance_best_by_year={int(y): round(float(c[ch["years"] == y].max()), 1) for y in sorted(set(ch["years"]))},
                    chance_share=round(float((1 + (c >= out["caught"] - 1e-9).sum()) / (len(c) + 1)), 4))
         b = chance_before_notice(raw, np.random.default_rng(seed))
         out.update(chance_before_notice_mean=round(float(b.mean()), 2),

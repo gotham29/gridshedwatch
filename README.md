@@ -15,20 +15,19 @@ whether a warning would actually have come in time. GridShedWatch is that test: 
 those eight load sheds, public hourly data, and one fixed scoring procedure that any method can
 be run through.
 
-**What it shows so far.** The operators' own day-ahead demand forecast, run through the same
-scoring, watches all 8 load sheds about 16 hours ahead, but it alerts just as readily on grids that
-weathered the same storm without trouble. Telling a coming shortfall from a cold week is the open
-problem: four learned methods beat chance and some are more selective, though on few grids. And
-speed matters: public net generation arrives the next morning, and with alerts a day late no method
-is shown to beat chance. With lag-free data, such as an operator's own real-time feeds, the replay
-results are the relevant ones.
+**What it shows so far.** Four simple baselines set the bar. One built on the operators' own
+day-ahead demand forecast catches all 8 load sheds, but beats the operator's first notice on only 1
+of the 7 that had one, and it alerts on most grids that weathered the same storms without trouble.
+One that watches how much a grid leans on imports catches only 5, but 3 of them before the
+operator's first notice. A standard early-warning indicator's catches cannot be told from seasonal
+luck. No baseline wins on both counts. The open question is whether any method can catch load sheds
+early and still stay quiet on the grids that didn't shed.
 
 The idea behind it isn't new. The National Weather Service has
 [scored its warnings for decades](https://doi.org/10.1175/waf-d-18-0120.1) on three numbers read
 together: how many events were warned in advance, how much notice people got, and how many
 warnings were false alarms. GridShedWatch applies that established framework to grid
-emergencies, at the weather service's own two levels: a **watch** (something unusual is
-building) and a **warning** (act now).
+emergencies.
 
 ![What operators announced in the week before each load shed](https://raw.githubusercontent.com/gotham29/gridshedwatch/main/docs/img/operator_notices.png)
 
@@ -43,51 +42,44 @@ what GridShedWatch measures.
 |---|---|
 | **Events** | 8 supply-shortfall load sheds of at least 250 MW, Jan 2020 to Sep 2026, chosen by a stated rule from NERC's annual lists ([docs/events.md](https://github.com/gotham29/gridshedwatch/blob/main/docs/events.md)) |
 | **Data** | A frozen snapshot of EIA-930 hourly demand, day-ahead forecast and net generation for 48 balancing authorities, 2019-2026 (the 8 with load sheds, 1 with a Tier 2 case study, and 39 with no qualifying emergency), and the five signals built from it ([gridshedwatch/snapshot_v2.0/](https://github.com/gotham29/gridshedwatch/tree/main/gridshedwatch/snapshot_v2.0)) |
-| **Rules** | One shared rule that turns per-signal scores into watches and warnings, so methods differ only in how they score each hour ([gridshedwatch/rules.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/rules.py)) |
-| **Scoring** | The same alert budget for every method, set on quiet grids without looking at any event; events caught, lead time, and false alarms on quiet grids, with exact intervals and a seasonal chance baseline, fixed in a dated protocol ([docs/protocol_v3.md](https://github.com/gotham29/gridshedwatch/blob/main/docs/protocol_v3.md)) |
+| **Scoring** | `gridshedwatch score-alerts`, protocol v4.0: load sheds caught and how many before the operator's first notice, lead time, false alarms a year on every grid, a skill score against the quiet grids in the storm weeks, and a seasonal chance baseline ([gridshedwatch/verify.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/verify.py)) |
 | **Status quo** | Every operator notice in the week before each event, with times and sources ([gridshedwatch/operator_notices.yaml](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/operator_notices.yaml)) |
-| **Reference methods** | 11: an operator-style rule, a seasonal z-score, CUSUM, critical slowing down, Sub-PCA, LSTM, PatchTST and LightGBM forecasters, Chronos-Bolt (zero-shot), HTM, and random scores, plus two weather controls built on the day-ahead forecast ([gridshedwatch/baselines/](https://github.com/gotham29/gridshedwatch/tree/main/gridshedwatch/baselines/)) |
+| **Baselines** | The paper's four: random alerts, the forecast baseline, the import baseline and an early-warning indicator, with their alerts in `results/v4.0/alerts/`. The 11 reference methods of earlier releases are still in [gridshedwatch/baselines/](https://github.com/gotham29/gridshedwatch/tree/main/gridshedwatch/baselines/) |
 | **Datasheet** | Motivation, composition, collection, intended uses, known biases and maintenance ([docs/datasheet.md](https://github.com/gotham29/gridshedwatch/blob/main/docs/datasheet.md)) |
 | **Talk** | Slides on the benchmark and what it shows ([deck/gridshedwatch-talk.pdf](https://github.com/gotham29/gridshedwatch/blob/main/deck/gridshedwatch-talk.pdf)) |
 
-| Event | Grid | Shed at its worst | Split |
-|---|---|---|---|
-| Heat wave, Aug 2020 | California (CAISO) | about 1,000 MW | development |
-| Winter Storm Uri, Feb 2021 | Texas (ERCOT) | 20,000 MW | development |
-| Uri | Southwest Power Pool | 2,700 MW | held-out |
-| Uri | MISO (MISO South) | 700 MW | held-out |
-| Winter Storm Elliott, Dec 2022 | Tennessee Valley Authority | 3,000 MW | development |
-| Elliott | Duke Energy Carolinas | up to 1,000 MW | held-out |
-| Elliott | Duke Energy Progress | about 960 MW | held-out |
-| Elliott | LG&E and KU (Kentucky) | about 300 MW | held-out |
+| Event | Grid | Shed at its worst |
+|---|---|---|
+| Heat wave, Aug 2020 | California (CAISO) | about 1,000 MW |
+| Winter Storm Uri, Feb 2021 | Texas (ERCOT) | 20,000 MW |
+| Uri | Southwest Power Pool | 2,700 MW |
+| Uri | MISO (MISO South) | 700 MW |
+| Winter Storm Elliott, Dec 2022 | Tennessee Valley Authority | 3,000 MW |
+| Elliott | Duke Energy Carolinas | up to 1,000 MW |
+| Elliott | Duke Energy Progress | about 960 MW |
+| Elliott | LG&E and KU (Kentucky) | about 300 MW |
 
 ## Results
 
-<!-- leaderboard:start -->
-| method | watches (of 8) | by chance | p | warnings before onset | median watch lead (h) | quiet grids: median / 90th pct / worst | within budget |
-|---|---|---|---|---|---|---|---|
-| Gradient-boosted forecaster | 7.2 | 2.21 | 0.0055 | 6 | 43 | 16 / 33 / 63 | yes |
-| LSTM forecaster | 6.2 | 1.94 | 0.0055 | 4 | 11 | 12 / 32 / 56 | yes |
-| Chronos-Bolt (zero-shot) | 6 | 2.6 | 0.1434 | 1 | 30 | 12 / 32 / 49 | yes |
-| HTM (htm-monitor, frozen after 2019) | 6 | 1.7 | 0.0055 | 5 | 62 | 14 / 20 / 29 | yes |
-| PatchTST forecaster | 6 | 1.83 | 0.0055 | 5.6 | 12 | 12 / 28 / 47 | yes |
-| Operator-style rule | 5 | 2.33 | 0.2549 | 2 | 140 | 12 / 19 / 31 | yes |
-| Seasonal z-score | 5 | 0.86 | 0.1434 | 3 | 107 | 13 / 16 / 21 | yes |
-| CUSUM | 5 | 1.54 | 0.2549 | 4 | 65 | 12 / 20 / 27 | yes |
-| Critical slowing down | 4 | 2.26 | 0.4873 | 1 | 114 | 9 / 14 / 21 | yes |
-| Sub-PCA | 2 | 0.78 | 0.4873 | 0 | 73 | 11 / 23 / 28 | yes |
-| Random scores | 1 | 1.77 | 0.973 | 0.2 | 65 | 12 / 13 / 14 | yes |
+The paper's four baselines, each at about 12 alerts a year on the median grid, scored by
+`gridshedwatch score-alerts` (protocol v4.0). The first two rows are the primary numbers.
 
-Tier 1 load sheds, mean over seeds. *By chance*: the same alerts moved to random times in the same season; *p*: Holm-corrected over the 11 methods. Listed by watches caught; 8 events cannot rank the leading methods. Weather control (how unusual the grid's own day-ahead forecast is for the season): 8 watches, 1.25 by chance, 3 warnings before onset. Weather control (the grid's own day-ahead forecast level): 3 watches, 0.54 by chance, 0 warnings before onset.
-<!-- leaderboard:end -->
+| | Random (5 seeds) | Forecast | Import | Early-warning |
+|---|---|---|---|---|
+| **Caught before first notice** (of 7) | 0 | 1 | 3 | 1 |
+| moved copies doing as well (of 2,000) | 2,000 | 761 | 38 | 1,410 |
+| **Skill score** | -0.04 | 0.68 | 0.48 | 0.35 |
+| Load sheds caught (of 8) | 1.0 | 8 | 5 | 4 |
+| Median lead (h) | 65 | 16 | 114 | 112 |
+| False alarms per year, median / worst grid | 11.9 / 13.2 | 9.8 / 21.2 | 9.7 / 22.6 | 10.6 / 19.5 |
+| Storm-hit quiet grids alerted (of 26) | 21% | 88% | 19% | 42% |
 
-With data replayed as it happened, four methods catch 6 to 7 of the 8 load sheds with watches,
-where their own alerts at random times in the same season catch about 2. But a control built only
-on the operators' own day-ahead demand forecast catches all 8, about 16 hours ahead, with no
-publication delay; it also alerts on every equally cold grid that did not shed, while the learned
-methods are selective. With a day's real-time delay (published net generation arrives the next
-morning) no method beats chance. Telling a coming shortfall from a cold week is where methods
-differ. Full results, robustness checks and controls: the paper and `results/v3.0/`.
+The forecast baseline knows the coming weather, so it catches every load shed, but mostly after the
+operator has already said something, and it alerts on most grids the same storms hit. The import
+baseline beats the first notice more often than its moved copies do (38 of 2,000 do as well), but it
+misses 3 load sheds. The early-warning indicator does no better than its moved copies. Eight load
+sheds from three storms can show whether a method carries warning, not rank close methods. The full
+table, by storm, is in the paper and `results/v4.0/baselines.csv`.
 
 ## Quick start
 
@@ -107,7 +99,7 @@ gridshedwatch score-alerts my_alerts.csv --name "My rule"
 
 There are two ways in.
 
-**Scores track** (the controlled comparison). Your method says, for every grid, every hour and
+**Scores track** (the controlled comparison of earlier releases, protocol v3.0). Your method says, for every grid, every hour and
 each of the five signals, how unusual that signal is now, as a score in [0, 1], using data up to
 that hour only. Write the scores in the submission layout (`my_scores/s<seed>/<grid>.csv`, see
 [gridshedwatch/submission.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/submission.py)) and run `gridshedwatch score`. The
@@ -155,17 +147,10 @@ Random alerts  (5 seeds), protocol v4.0
   forecast baseline at a similar rate (12.5 false alarms/yr, median grid): caught 8 of 8, 1 before notice, 5 before public notice, median lead 24 h, worst grid 25.7, skill 0.64
 ```
 
-Your method is printed under the 11 reference methods, scored by the same rules: load sheds
-caught with a watch, how many its alerts would catch at random times in the same season, the
-chance p-value, warnings before onset, lead, and watches a year on the 20 quiet grids not used to
-set thresholds. The rule above watched 3 of the 8 load sheds where chance gives 1.4, not enough to
-beat chance. Alerts-track entries must be within the same budget as the scores track (the median
-calibration grid at most 12 watches and 2 warnings a year, +5%); list alerts for all 48 grids
-(`data.grids("2.0")`), since a grid left out counts as raising none. Full results go to
-`gsw_results/methods/<name>/`. Format:
-[gridshedwatch/alerts.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/alerts.py).
-A scores-track run also writes its alerts in this format (`alerts.csv`), and scoring that file
-reproduces its results.
+List alerts for all 48 grids (`data.grids("2.0")`), since a grid left out counts as raising none.
+Format: [gridshedwatch/alerts.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/alerts.py).
+Earlier protocols, with their fixed alert budget and watch and warning levels, stay available with
+`--version`.
 
 ![How one method is scored on one grid](https://raw.githubusercontent.com/gotham29/gridshedwatch/main/docs/img/scoring_example.png)
 
@@ -182,28 +167,60 @@ reproduces its results.
 ## Reproducing the results
 
 ```bash
+python scripts/paper_table.py                        # the paper's baselines table: results/v4.0/
+gridshedwatch score-alerts results/v4.0/alerts/import.csv   # any one baseline, from its alerts
+```
+
+Every baseline is recomputed from the frozen snapshot, except random alerts, which are the frozen
+v3.0 random alerts (`results/v3.0/methods/random/alerts.csv`) rescored. Earlier releases stay
+reproducible from their tags.
+
+## Earlier releases
+
+Release 1.2.0 (protocol v3.0) compared 11 reference methods at a fixed alert budget, with watch and
+warning levels. Its table is kept here.
+
+<!-- leaderboard:start -->
+| method | watches (of 8) | by chance | p | warnings before onset | median watch lead (h) | quiet grids: median / 90th pct / worst | within budget |
+|---|---|---|---|---|---|---|---|
+| Gradient-boosted forecaster | 7.2 | 2.21 | 0.0055 | 6 | 43 | 16 / 33 / 63 | yes |
+| LSTM forecaster | 6.2 | 1.94 | 0.0055 | 4 | 11 | 12 / 32 / 56 | yes |
+| Chronos-Bolt (zero-shot) | 6 | 2.6 | 0.1434 | 1 | 30 | 12 / 32 / 49 | yes |
+| HTM (htm-monitor, frozen after 2019) | 6 | 1.7 | 0.0055 | 5 | 62 | 14 / 20 / 29 | yes |
+| PatchTST forecaster | 6 | 1.83 | 0.0055 | 5.6 | 12 | 12 / 28 / 47 | yes |
+| Operator-style rule | 5 | 2.33 | 0.2549 | 2 | 140 | 12 / 19 / 31 | yes |
+| Seasonal z-score | 5 | 0.86 | 0.1434 | 3 | 107 | 13 / 16 / 21 | yes |
+| CUSUM | 5 | 1.54 | 0.2549 | 4 | 65 | 12 / 20 / 27 | yes |
+| Critical slowing down | 4 | 2.26 | 0.4873 | 1 | 114 | 9 / 14 / 21 | yes |
+| Sub-PCA | 2 | 0.78 | 0.4873 | 0 | 73 | 11 / 23 / 28 | yes |
+| Random scores | 1 | 1.77 | 0.973 | 0.2 | 65 | 12 / 13 / 14 | yes |
+
+Tier 1 load sheds, mean over seeds. *By chance*: the same alerts moved to random times in the same season; *p*: Holm-corrected over the 11 methods. Listed by watches caught; 8 events cannot rank the leading methods. Weather control (how unusual the grid's own day-ahead forecast is for the season): 8 watches, 1.25 by chance, 3 warnings before onset. Weather control (the grid's own day-ahead forecast level): 3 watches, 0.54 by chance, 0 warnings before onset.
+<!-- leaderboard:end -->
+
+```bash
 python scripts/fetch_reference.py                    # reference scores (release asset)
 python scripts/score_v3.py --jobs 4                  # every reference method, under docs/protocol_v3.md
 python scripts/score_v3.py --stats                   # summary.csv, Friedman, leave one storm out
-python scripts/per_hour_metrics.py --version 3.0     # per-hour metrics (pip install TSB-AD --no-deps)
 python scripts/leaderboard_md.py                     # the table above
 ```
 
-Deterministic methods are recomputed from the data; the neural ones and HTM are read from their
-reference scores, since training is not bit-identical across platforms. HTM's scores come from
+The neural methods and HTM are read from their reference scores, since training is not
+bit-identical across platforms. HTM's scores come from
 [htm-monitor](https://github.com/gotham29/htm-monitor), scored here like any other submission.
-Earlier releases stay reproducible from their tags.
 
 ## Limits
 
-- Eight load sheds, seven from two storms (Uri and Elliott); the five held-out events share those
-  storms. One storm of a new kind could change the picture.
-- The shared alert rule was developed on three of the events, using HTM's output.
-- Reference methods see only five signals from EIA-930: no weather, outage or market data. The
-  alerts track is open to methods that use more.
-- Published net generation arrives the next morning, so real-time alerts would come 11 to 35 hours
-  later than in the replay; results a day late are reported beside the headline.
-- The status quo covers operators' public notices, not their operating notices to the industry.
+- Eight load sheds, seven from two storms (Uri and Elliott), so closer to three independent weather
+  events than eight. One storm of a new kind could change the picture.
+- Hourly balancing-authority totals don't show generator outages or fuel shortages, and an
+  emergency in a small part of a large grid is diluted.
+- EIA revises its values after release and publishes net generation the next morning, so a method
+  using EIA data in real time would see less than a replay shows.
+- Onsets are not all the same kind of moment (EEA 3, CAISO's Stage 3, MISO's Max Gen Step 5 or the
+  first load-shed directive).
+- The status quo covers operators' notices in the week before each load shed, so their false-alarm
+  rate is unknown.
 
 GridShedWatch grows as new events happen: each load shed that meets the rule is added in a new
 release and scored by the frozen protocol.

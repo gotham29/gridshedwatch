@@ -455,7 +455,7 @@ def verify_v3(st: dict, level: str, events, near=(), shift_h: float = 0, onset_f
     return pd.DataFrame(ev_rows), pd.DataFrame(grid_rows)
 
 
-def chance_v3(st: dict, level: str, events, rng, mode: str = "season", shifts: int = None) -> dict:
+def chance_v3(st: dict, level: str, events, rng, mode: str = "season", shifts: int = None, min_lead: float = 0) -> dict:
     """Chance baseline: the method's own alerts on each grid, shifted together, `shifts` times.
     mode "season" (v3.0): by a whole number of years (config.SEASON_SHIFT_YEARS) plus a uniform offset
     of up to SEASON_SHIFT_DAYS, wrapped modulo 6 years, so season, rate and clustering are kept.
@@ -493,7 +493,7 @@ def chance_v3(st: dict, level: str, events, rng, mode: str = "season", shifts: i
             x = (s[None, :] + off[:, None]) % period
             for e in evs:
                 d = (e["onset"] - t0) / H - x                  # hours before onset
-                pre = (d > 0) & (d <= before)
+                pre = (d > 0) & (d >= min_lead) & (d <= before)
                 win = pre | ((d <= 0) & (d >= -after)) if after else pre
                 c_pre = pre.any(axis=1)
                 tot_pre += c_pre / len(seeds)

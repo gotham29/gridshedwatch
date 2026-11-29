@@ -29,7 +29,7 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
 
 ## Uses
 
-- **Intended uses.** Testing whether a method that works from public grid data warns of supply-shortfall load sheds, and whether its warnings come before the operator's own notices, while counting its false alarms on every grid.
+- **Intended uses.** Testing whether a method that works from public grid data warns of supply-shortfall load sheds a day or more ahead, while counting its false alarms on every grid, with the operators' own notices beside it as context.
 - **Not intended.** Estimating how often a method would catch future emergencies, since 8 events are a case series and not a sample. Detecting transmission or distribution failures, which are excluded by design. Ranking methods that differ by about one event. Replacing an operator's own judgment, which draws on far more data.
 - **Known limits.**
   - Seven of the 8 events come from two winter storms.

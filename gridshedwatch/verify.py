@@ -4,6 +4,7 @@ Input: {seed: [(grid, Timestamp), ...]} or a CSV with grid, start_utc[, seed]. A
 start within MERGE_H hours of the first alert of a run count as one false alarm at most (runs do not
 chain, so an alert renewed every day counts every day); catches use every alert. For each seed, then averaged:
   caught          load sheds with an alert starting in the 7 days before onset (of 8), and by storm
+  day_ahead       of those, caught at least DAY_H hours before onset (a primary number)
   before_notice   of the load sheds that had a notice, caught before the first notice the operator
                   issued (and before_public: before its first public notice, of 8)
   skill           grids that shed alerted minus every unmasked quiet grid alerted in the storm windows
@@ -30,6 +31,7 @@ from .config import PACKAGE
 
 VERSION4 = "2.0"                 # grids and events of release 2.0, scored by protocol v4.0
 MERGE_H = 24
+DAY_H = 24              # a catch at least this many hours ahead counts as a day ahead
 WEEK_H = 168
 STORMS = ("Uri", "Elliott")
 FORECAST_LADDER = PACKAGE / "forecast_ladder.csv"
@@ -126,6 +128,7 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
             st[(k, g)] = merge(raw[(k, g)])
     ev, gr = benchmark.verify_v3(raw, "watch", t1, near)
     on = {e["id"]: e["onset"] for e in t1}
+    ev["day_ahead"] = ev.caught & (ev.lead_h >= DAY_H)
     ev["before_notice"] = [bool(c) and first.get(g) is not None and first[g] < on[i] and l > (on[i] - first[g]) / H
                            for c, g, l, i in zip(ev.caught, ev.grid, ev.lead_h, ev.event)]
     pub = first_public()
@@ -150,6 +153,8 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
     with_notice = sum(1 for e in t1 if first.get(e["grid"]) is not None and first[e["grid"]] < e["onset"])
     out = dict(seeds=len(seeds), with_notice=with_notice, caught=round(ev.groupby("seed").caught.sum().mean(), 1),
                caught_by_storm={s: round(x.groupby("seed").caught.sum().mean(), 1) for s, x in ev.groupby("storm")},
+               caught_day_ahead=round(ev.groupby("seed").day_ahead.sum().mean(), 1),
+               day_ahead_by_storm={s: round(x.groupby("seed").day_ahead.sum().mean(), 1) for s, x in ev.groupby("storm")},
                caught_before_notice=round(ev.groupby("seed").before_notice.sum().mean(), 1),
                caught_before_public=round(ev.groupby("seed").before_public.sum().mean(), 1),
                before_notice_by_storm={s: round(x.groupby("seed").before_notice.sum().mean(), 1) for s, x in ev.groupby("storm")},
@@ -168,6 +173,9 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
                    chance_as_many=int((c >= out["caught"] - 1e-9).sum()),
                    chance_best_by_year={int(y): round(float(c[ch["years"] == y].max()), 1) for y in sorted(set(ch["years"]))},
                    chance_share=round(float((1 + (c >= out["caught"] - 1e-9).sum()) / (len(c) + 1)), 4))
+        d = benchmark.chance_v3(st_ev, "watch", t1, np.random.default_rng(seed), min_lead=DAY_H)["caught"]
+        out.update(chance_day_ahead_mean=round(float(d.mean()), 2),
+                   chance_day_ahead_as_many=int((d >= out["caught_day_ahead"] - 1e-9).sum()))
         b = chance_before_notice(raw, np.random.default_rng(seed))
         out.update(chance_before_notice_mean=round(float(b.mean()), 2),
                    chance_before_notice_as_many=int((b >= out["caught_before_notice"] - 1e-9).sum()))

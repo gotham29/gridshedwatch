@@ -14,4 +14,4 @@ def test_forecast_baseline_reference():
     """The paper's forecast baseline (scripts/paper_table.py) scores as in its baselines table."""
     s = verify.score(verify.read("results/v4.0/alerts/forecast.csv"), chance=False)
     assert (s["caught"], s["caught_before_notice"], s["with_notice"], s["skill"]) == (8, 0, 4, 0.73)
-    assert (s["storm_hit_n"], s["storm_quiet_all_n"]) == (32, 75)
+    assert (s["storm_hit_n"], s["storm_quiet_all_n"], s["caught_day_ahead"]) == (32, 75, 1)

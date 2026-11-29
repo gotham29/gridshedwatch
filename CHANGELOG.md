@@ -14,6 +14,9 @@ a package patch release never changes a score.
 - The operator's first notice counts only notices the operator issued. Region-wide NERC and SERC
   notices and signs found only in later reviews stay in `operator_notices.yaml` but are not
   counted, so 4 load sheds have a notice before onset.
+- The primary numbers are catches a day or more ahead (`caught_day_ahead`, with its seasonal chance
+  check via `chance_v3(min_lead=...)`) and the skill score; catches before the operator's notice are
+  reported as context.
 - Skill and storm-hit checks give quiet grids the whole storm window, from a week before its first
   load shed to its last onset; grids that shed are checked in the week before their own onset.
 - Duke Energy Progress West (CPLW) masked for Winter Storm Elliott: rolling blackouts near Asheville

@@ -5,6 +5,9 @@ a package patch release never changes a score.
 
 
 ## Unreleased
+- Duke Energy Progress West (CPLW) masked for Winter Storm Elliott: rolling blackouts near Asheville
+  were reported on Dec 24, 2022. Quiet grid-storm pairs go from 76 to 75 and storm-hit quiet grids
+  from 26 to 25; `forecast_ladder.csv` and `results/v4.0/baselines.csv` rebuilt. No catch changes.
 - `scripts/paper_table.py` rebuilds the paper's baselines table into `results/v4.0/` (alerts in the
   submission format, and `baselines.csv`); `baselines/imanom.py`, the import baseline, added (it was
   missing from the earlier commit). The scorer also reports how many moved copies catch as many and

@@ -15,13 +15,14 @@ whether a warning would actually have come in time. GridShedWatch is that test: 
 those eight load sheds, public hourly data, and one fixed scoring procedure that any method can
 be run through.
 
-**What it shows so far.** Four simple baselines set the bar. One built on the operators' own
-day-ahead demand forecast catches all 8 load sheds, and no copy of its alerts moved to the same
-season in other years catches as many. But it beats the operator's first notice on only 1 of the 6
-that had one. Baselines that watch how much a grid leans on imports, or track an early-warning
-indicator, beat the first notice on 2, and hundreds of their own moved copies do as well. No
-baseline warns before the operators more often than chance. The open question is whether any
-method working from public data can.
+**What it shows so far.** Four simple baselines set the bar, each with its alert threshold set on
+2019, before any of the events. One built on the operators' own day-ahead demand forecast catches
+all 8 load sheds, and no copy of its alerts moved to the same season in other years catches as many.
+But it never alerts before an operator's own first notice, which came before 4 of the load sheds.
+Neither does one that watches how much a grid leans on imports. An early-warning indicator beats
+the first notice once, about as often as its own moved copies do. No baseline warns before the
+operators more often than chance. The open question is whether any method working from public data
+can.
 
 The idea behind it isn't new. The National Weather Service has
 [scored its warnings for decades](https://doi.org/10.1175/waf-d-18-0120.1) on three numbers read
@@ -42,7 +43,7 @@ what GridShedWatch measures.
 |---|---|
 | **Events** | 8 supply-shortfall load sheds of at least 250 MW, Jan 2020 to Sep 2026, chosen by a stated rule from NERC's annual lists ([docs/events.md](https://github.com/gotham29/gridshedwatch/blob/main/docs/events.md)) |
 | **Data** | A frozen snapshot of EIA-930 hourly demand, day-ahead forecast and net generation for 48 balancing authorities, 2019-2026 (the 8 with load sheds, 1 with a Tier 2 case study, and 39 with no qualifying emergency), and the five signals built from it ([gridshedwatch/snapshot_v2.0/](https://github.com/gotham29/gridshedwatch/tree/main/gridshedwatch/snapshot_v2.0)) |
-| **Scoring** | `gridshedwatch score-alerts`, protocol v4.0: load sheds caught and how many before the operator's first notice, lead time, false alarms a year on every grid, a skill score against the quiet grids in the storm weeks, and a seasonal chance baseline ([gridshedwatch/verify.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/verify.py)) |
+| **Scoring** | `gridshedwatch score-alerts`, protocol v4.0: load sheds caught and how many before the operator's first notice, lead time, false alarms a year on every grid, a skill score against the quiet grids in each storm, and a seasonal chance baseline ([gridshedwatch/verify.py](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/verify.py)) |
 | **Status quo** | Every operator notice in the week before each event, with times and sources ([gridshedwatch/operator_notices.yaml](https://github.com/gotham29/gridshedwatch/blob/main/gridshedwatch/operator_notices.yaml)) |
 | **Baselines** | The paper's four: random alerts, the forecast baseline, the import baseline and an early-warning indicator, with their alerts in `results/v4.0/alerts/`. The 11 reference methods of earlier releases are still in [gridshedwatch/baselines/](https://github.com/gotham29/gridshedwatch/tree/main/gridshedwatch/baselines/) |
 | **Datasheet** | Motivation, composition, collection, intended uses, known biases and maintenance ([docs/datasheet.md](https://github.com/gotham29/gridshedwatch/blob/main/docs/datasheet.md)) |
@@ -61,27 +62,29 @@ what GridShedWatch measures.
 
 ## Results
 
-The paper's four baselines, each at about 12 alerts a year on the median grid, scored by
-`gridshedwatch score-alerts` (protocol v4.0). The first two rows are the primary numbers.
+The paper's four baselines, scored by `gridshedwatch score-alerts` (protocol v4.0). The first two
+rows are the primary numbers.
 
-| | Random (5 seeds) | Forecast | Import | Early-warning |
+| | Random (20 seeds) | Forecast | Import | Early-warning |
 |---|---|---|---|---|
-| **Caught before first notice** (of 6) | 0.4 | 1 | 2 | 2 |
-| moved copies doing as well (of 2,000) | 1,738 | 756 | 540 | 1,003 |
-| **Skill score** | -0.08 | 0.68 | 0.48 | 0.51 |
-| Load sheds caught (of 8) | 0.8 | 8 | 5 | 6 |
-| moved copies catching as many (of 2,000) | 1,995 | 0 | 7 | 97 |
-| Median lead (h) | 59 | 16 | 92 | 125 |
-| False alarms per year, median / worst grid | 11.6 / 13.1 | 9.1 / 20.7 | 9.4 / 21.8 | 10.2 / 15.5 |
-| Storm-hit quiet grids alerted (of 25) | 22% | 92% | 20% | 40% |
+| **Caught before first notice** (of 4) | 0.2 | 0 | 0 | 1 |
+| moved copies doing as well (of 2,000) | 1,711 | 2,000 | 2,000 | 1,112 |
+| **Skill score** | -0.02 | 0.73 | 0.45 | 0.28 |
+| Load sheds caught (of 8) | 2.0 | 8 | 4 | 5 |
+| moved copies catching as many (of 2,000) | 345 | 0 | 0 | 714 |
+| Median lead (h) | 92 | 10 | 90 | 119 |
+| False alarms per year, median / worst grid | 11.6 / 12.3 | 5.3 / 12.5 | 6.6 / 14.0 | 14.5 / 23.8 |
+| Forecast baseline at about the same rate, caught; skill | 8; 0.59 | | 8; 0.69 | 8; 0.56 |
 
-Each baseline gives every hour one score, and an alert starts at the third hour in a row above a
-threshold set so the median grid raises 12 alerts a year. The forecast baseline knows the coming
-weather, so it catches every load shed, but mostly after the operator has already said something,
-and it alerts on most grids the same storms hit. The import baseline and the early-warning
-indicator beat the first notice a little more often, but no more often than their own alerts moved
-to other years do. Eight load sheds from three storms can show whether a method carries warning,
-not rank close methods. The full table, by storm, is in the paper and `results/v4.0/baselines.csv`.
+Each data-driven baseline gives every hour one score, its percentile among all earlier values since
+2019, and an alert starts at the third hour in a row at or above a threshold. Each threshold is set
+on 2019 alone, so that the median grid raises 12 alerts that year, and frozen for the run. Random
+alerts are placed at random hours, 12 a year on each grid. A notice counts only when the operator
+issued it, which ERCOT, CAISO, SPP and MISO did before their load sheds and no Elliott operator
+did. The forecast baseline knows the coming weather, so it catches every load shed, but only once
+the operator could see it coming too. Eight load sheds from three storms can show whether a method
+carries warning, not rank close methods. The full table, by storm, is in the paper and
+`results/v4.0/baselines.csv`.
 
 ## Quick start
 
@@ -136,17 +139,17 @@ alerted, the seasonal chance baseline, and the forecast baseline at about the sa
 
 ```
 Import baseline  (1 seed), protocol v4.0
-  primary comparison     2 of 6 caught before the operator's first notice; skill 0.48 (grids that shed alerted minus quiet grids alerted in the storm weeks); read against the forecast baseline below
-  by storm               before notice: Aug 2020 heat wave 1, Elliott 1, Uri 0; skill: Uri 0.88, Elliott 0.19
-                         ahead on a number only if leading in most storms it covers (2 of 3 before notice, both for skill)
-  load sheds caught      5 of 8 (Aug 2020 heat wave 1, Elliott 1, Uri 3); 2 of 6 before the operator's first notice, 5 before its first public notice
-  median lead            92.0 h
-  false alarms per year  median grid 9.4, worst grid 21.8 (psco)
-  storm-hit quiet grids  20% alerted (of 25); grids that shed 57%
-  every quiet grid       9% alerted in the storm weeks (of 75)
-  seasonal chance        moved copies catch 1.41 on average; share doing as well 0.004; before notice 1.0 on average, 540 of 2,000 as many
+  primary comparison     0 of 4 caught before the operator's first notice; skill 0.45 (grids that shed alerted minus quiet grids alerted in the storm windows); read against the forecast baseline below
+  by storm               before notice: Aug 2020 heat wave 0, Elliott 0, Uri 0; skill: Uri 0.85, Elliott 0.16
+                         ahead on a number only if leading in every storm it covers (storms with a notice before notice, Uri and Elliott for skill)
+  load sheds caught      4 of 8 (Aug 2020 heat wave 0, Elliott 1, Uri 3); 0 of 4 before the operator's first notice, 3 before its first public notice
+  median lead            90.0 h
+  false alarms per year  median grid 6.6, worst grid 14.0 (psco)
+  storm-hit quiet grids  19% alerted (of 32); grids that shed 57%
+  every quiet grid       12% alerted in the storm windows (of 75)
+  seasonal chance        moved copies catch 0.96 on average; share doing as well 0.0005; before notice 0.32 on average, 2000 of 2,000 as many
 
-  forecast baseline at a similar rate (9.1 false alarms/yr, median grid): caught 8 of 8, 1 before notice, 4 before public notice, median lead 16 h, worst grid 20.7, skill 0.68
+  forecast baseline at a similar rate (7.3 false alarms/yr, median grid): caught 8 of 8, 0 before notice, 5 before public notice, median lead 11 h, worst grid 16.5, skill 0.69
 ```
 
 List alerts for all 48 grids (`data.grids("2.0")`), since a grid left out counts as raising none.

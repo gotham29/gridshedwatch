@@ -16,8 +16,8 @@ def indicators(x: pd.Series):
     return var.fillna(0).to_numpy(), ac1.fillna(0).to_numpy()
 
 
-def scores(grid: str) -> pd.DataFrame:
-    X = data.signals(grid)
+def scores(grid: str, start=data.RUN_START) -> pd.DataFrame:
+    X = data.signals(grid, start)
     out = {}
     for f in SIGNALS:
         var, ac1 = indicators(pd.Series(X[f].to_numpy(float)))

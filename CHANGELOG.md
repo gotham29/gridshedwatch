@@ -6,13 +6,16 @@ a package patch release never changes a score.
 
 ## 1.3.0 (2026-11-28)
 - The release scored in the DMLR paper (protocol v4.0). `docs/datasheet.md` rewritten for it.
-- The paper's baselines use one plain alert rule (`baselines.alert_starts`, `alerts_at_rate`): one
-  score an hour, an alert at the third hour in a row at or above a threshold set so the median grid
-  raises 12 alerts a year. `scripts/paper_table.py` and `scripts/forecast_ladder.py` use it, and the
-  random baseline is now random scores through that rule.
-- The operator's first notice counts only the operator's own notices (and its Reliability
-  Coordinator's); region-wide notices from NERC or SERC stay in `operator_notices.yaml` but are not
-  counted, so 6 load sheds have a notice before onset.
+- The paper's baselines use one plain alert rule (`baselines.alert_starts`, `alerts_frozen`): one
+  percentile score an hour, with history from 2019 (`data.timebase(grid, CAL_START)`), and an alert
+  at the third hour in a row at or above a threshold set on 2019 alone so that the median grid raises
+  12 alerts that year, then frozen for the run. Random alerts are placed at random hours, 12 a year
+  on each grid, 20 seeds. `scripts/paper_table.py` and `scripts/forecast_ladder.py` use the rule.
+- The operator's first notice counts only notices the operator issued. Region-wide NERC and SERC
+  notices and signs found only in later reviews stay in `operator_notices.yaml` but are not
+  counted, so 4 load sheds have a notice before onset.
+- Skill and storm-hit checks give quiet grids the whole storm window, from a week before its first
+  load shed to its last onset; grids that shed are checked in the week before their own onset.
 - Duke Energy Progress West (CPLW) masked for Winter Storm Elliott: rolling blackouts near Asheville
   were reported on Dec 24, 2022. Quiet grid-storm pairs go from 76 to 75 and storm-hit quiet grids
   from 26 to 25; `forecast_ladder.csv` and `results/v4.0/baselines.csv` rebuilt. No catch changes.

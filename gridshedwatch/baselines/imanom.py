@@ -11,9 +11,9 @@ from . import to_p
 DELAY_H = 24
 
 
-def scores(grid: str) -> pd.DataFrame:
+def scores(grid: str, start=data.RUN_START) -> pd.DataFrame:
     w = data.clean_eia930(grid)
-    x = (w["D"] - w["NG"]).asfreq("h").reindex(data.timebase(grid)["timestamp"]).ffill()
+    x = (w["D"] - w["NG"]).asfreq("h").reindex(data.timebase(grid, start)["timestamp"]).ffill()
     base = pd.concat([x.shift(L) for L in SEASONAL_LAGS], axis=1).median(axis=1)
     p = pd.Series(to_p((x - base).fillna(0).to_numpy(float))).shift(DELAY_H).fillna(0).to_numpy()
     return pd.DataFrame({f"p_{f}": p for f in SIGNALS})

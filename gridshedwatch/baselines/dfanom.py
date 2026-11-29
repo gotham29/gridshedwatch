@@ -9,9 +9,9 @@ from ..config import SEASONAL_LAGS, SIGNALS
 from . import to_p
 
 
-def scores(grid: str) -> pd.DataFrame:
+def scores(grid: str, start=data.RUN_START) -> pd.DataFrame:
     w = data.clean_eia930(grid)
-    df = w["DF"].asfreq("h").reindex(data.timebase(grid)["timestamp"]).ffill()
+    df = w["DF"].asfreq("h").reindex(data.timebase(grid, start)["timestamp"]).ffill()
     base = pd.concat([df.shift(L) for L in SEASONAL_LAGS], axis=1).median(axis=1)
     p = to_p((df - base).fillna(0).to_numpy(float))
     return pd.DataFrame({f"p_{f}": p for f in SIGNALS})

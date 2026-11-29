@@ -127,15 +127,16 @@ def signal_series(grid: str) -> dict:
 
 
 @lru_cache(maxsize=None)
-def timebase(grid: str) -> pd.DataFrame:
-    """The scored timeline: every run hour in which any signal exists, in order.
+def timebase(grid: str, start=RUN_START) -> pd.DataFrame:
+    """The scored timeline: every run hour in which any signal exists, in order. With start=CAL_START
+    it also covers the 2019 calibration year (the paper's baselines set their thresholds there).
 
     Columns: t (step index), timestamp, in_warmup (first WARMUP_STEPS steps). Alert episodes are
     runs of consecutive steps, so an hour missing from every signal does not break an episode.
     """
     idx = None
     for s in signal_series(grid).values():
-        run = s.index[(s.index >= RUN_START) & (s.index <= RUN_END)]
+        run = s.index[(s.index >= start) & (s.index <= RUN_END)]
         idx = run if idx is None else idx.union(run)
     tb = pd.DataFrame({"t": np.arange(len(idx)), "timestamp": idx})
     tb["in_warmup"] = (tb["t"] < WARMUP_STEPS).astype(int)
@@ -143,9 +144,9 @@ def timebase(grid: str) -> pd.DataFrame:
 
 
 @lru_cache(maxsize=None)
-def signals(grid: str) -> pd.DataFrame:
+def signals(grid: str, start=RUN_START) -> pd.DataFrame:
     """The five signals on the timebase (last value held where a signal is missing)."""
-    tb = timebase(grid)
+    tb = timebase(grid, start)
     out = {f: s.reindex(tb["timestamp"], method="ffill").to_numpy() for f, s in signal_series(grid).items()}
     df = pd.DataFrame(out)[list(SIGNALS)]
     df.insert(0, "timestamp", tb["timestamp"].to_numpy())

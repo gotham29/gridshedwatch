@@ -4,17 +4,17 @@ Input: {seed: [(grid, Timestamp), ...]} or a CSV with grid, start_utc[, seed]. A
 start within MERGE_H hours of the first alert of a run count as one false alarm at most (runs do not
 chain, so an alert renewed every day counts every day); catches use every alert. For each seed, then averaged:
   caught          load sheds with an alert starting in the 7 days before onset (of 8), and by storm
-  before_notice   of the load sheds that had a notice, caught before the operator's first notice of any
-                  kind (and before_public: before its first public notice, of 8)
-  skill           grids that shed alerted minus every unmasked quiet grid alerted in the storm weeks
+  before_notice   of the load sheds that had a notice, caught before the first notice the operator
+                  issued (and before_public: before its first public notice, of 8)
+  skill           grids that shed alerted minus every unmasked quiet grid alerted in the storm windows
                   (hit rate minus false-alarm rate), overall and by storm
   lead_h          median, over caught load sheds, of hours from the first such alert to onset
   false alarms    alerts per year on every grid, except those within a week either side of a load shed or
                   a masked emergency on that grid; median and worst grid
-  selectivity     share of storm-hit quiet grids (demand anomaly in its top 1% in the 7 days before the
-                  storm's first load shed; Uri and Elliott; grids with a masked emergency that week left
-                  out) alerted in that week, next to the same share on the grids that shed load and
-                  on every unmasked quiet grid in those weeks, with no demand filter
+  selectivity     share of storm-hit quiet grids (demand anomaly in its top 1% in the storm window, from a
+                  week before the storm's first load shed to its last; Uri and Elliott; grids with a masked
+                  emergency near it left out) alerted in that window, next to the same share on the grids
+                  that shed load (week before their own onset) and on every unmasked quiet grid
   chance          the seasonal chance baseline (benchmark.chance_v3): share of 2,000 moved copies that
                   catch at least as many load sheds
 The forecast baseline at the same median false-alarm rate is read from FORECAST_LADDER.
@@ -44,22 +44,32 @@ def setup():
     grids = tuple(data.grids(VERSION4))
     shed = {e["grid"] for e in t1}
     notices = yaml.safe_load((PACKAGE / "operator_notices.yaml").read_text())["events"]
-    # the operator's own notices, including ones known from its later reviews; region-wide notices
-    # from NERC or a regional entity are listed in operator_notices.yaml but not counted
-    first = {g: min((pd.Timestamp(n["utc"]) for n in v.get("notices", []) if n.get("by") != "external"), default=None)
+    # notices the operator itself issued; region-wide notices from NERC or a regional entity, and
+    # signs found only in later reviews, are listed in operator_notices.yaml but not counted
+    first = {g: min((pd.Timestamp(n["utc"]) for n in v.get("notices", []) if n.get("by") == "operator"), default=None)
              for g, v in notices.items()}
     from .protocol import _exposed
     units = []
     for storm in STORMS:
         es = [e for e in t1 if e["storm"] == storm]
-        t0 = min(e["onset"] for e in es)
+        t0, t_end = storm_window(storm, t1)
         units += [(storm, e["grid"], True, e["onset"]) for e in es]
         for g in grids:
-            if g in shed or any(n["grid"] == g and abs(n["time"] - t0) <= WEEK_H * H for n in near):
+            if g in shed or _masked(g, t0, t_end, near):
                 continue
-            if _exposed(g, t0, WEEK_H):
-                units.append((storm, g, False, t0))
+            if _exposed(g, t_end, int((t_end - t0) / H)):
+                units.append((storm, g, False, t_end))
     return t1, near, grids, first, tuple(units)
+
+
+def storm_window(storm: str, t1) -> tuple:
+    """A storm's window for quiet grids: from a week before its first load shed to its last onset."""
+    on = [e["onset"] for e in t1 if e["storm"] == storm]
+    return min(on) - WEEK_H * H, max(on)
+
+
+def _masked(g: str, t0, t_end, near) -> bool:
+    return any(n["grid"] == g and t0 - WEEK_H * H <= n["time"] <= t_end + WEEK_H * H for n in near)
 
 
 @lru_cache(maxsize=None)
@@ -72,15 +82,14 @@ def first_public() -> dict:
 
 @lru_cache(maxsize=None)
 def storm_quiet_all() -> tuple:
-    """Every quiet grid in each storm's week, with no demand filter (grids with a masked emergency
-    that week left out): (storm, grid, False, t0)."""
+    """Every quiet grid in each storm's window, with no demand filter (grids with a masked emergency
+    near it left out): (storm, grid, False, end of the storm's window)."""
     t1, near, grids, _, _ = setup()
     shed = {e["grid"] for e in t1}
     out = []
     for storm in STORMS:
-        t0 = min(e["onset"] for e in t1 if e["storm"] == storm)
-        out += [(storm, g, False, t0) for g in grids if g not in shed
-                and not any(n["grid"] == g and abs(n["time"] - t0) <= WEEK_H * H for n in near)]
+        t0, t_end = storm_window(storm, t1)
+        out += [(storm, g, False, t_end) for g in grids if g not in shed and not _masked(g, t0, t_end, near)]
     return tuple(out)
 
 
@@ -129,7 +138,9 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
     fa = pd.Series({g: np.mean([sum(not any(abs(s - t) < WEEK_H * H for t in quiet_from.get(g, [])) for s in st[(k, g)])
                                 for k in alerts]) / yrs[g] for g in grids})
     seeds = sorted(alerts)
-    hit = lambda us: np.array([np.mean([any(t - WEEK_H * H < s <= t for s in raw[(k, g)]) for k in seeds]) for _, g, _, t in us])
+    win = {st_: storm_window(st_, t1) for st_ in STORMS}         # quiet grids: the whole storm window
+    lo = lambda u: u[3] - WEEK_H * H if u[2] else win[u[0]][0]   # grids that shed: the week before their own onset
+    hit = lambda us: np.array([np.mean([any(lo(u) < s <= u[3] for s in raw[(k, u[1])]) for k in seeds]) for u in us])
     val, every = hit(units), hit(storm_quiet_all())
     storm_hit_by_storm = {st_: round(100 * val[[u[0] == st_ and not u[2] for u in units]].mean()) for st_ in STORMS}
     qa = storm_quiet_all()

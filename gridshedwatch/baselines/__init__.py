@@ -111,7 +111,7 @@ def likelihood(score: np.ndarray, value: np.ndarray = None, learn: int = 60, sam
     return out
 
 
-ALERT_HOURS = 3      # the paper's rule: an alert starts at the third hour in a row at or above the threshold
+ALERT_HOURS = 3   # the paper's rule: an alert starts at the third hour in a row at or above the threshold
 
 
 def alert_starts(p: np.ndarray, live: np.ndarray, threshold: float, hours: int = ALERT_HOURS) -> np.ndarray:
@@ -124,17 +124,25 @@ def alert_starts(p: np.ndarray, live: np.ndarray, threshold: float, hours: int =
     return np.flatnonzero(run == hours)
 
 
-def alerts_at_rate(p: dict, rate: float) -> list:
-    """(grid, start) pairs for hourly scores {grid: array on the grid's timebase}, with one threshold
-    set without event labels so that the median grid raises `rate` alert starts a year."""
+def alerts_frozen(p: dict, rate: float) -> tuple:
+    """Alerts from hourly scores {grid: array on data.timebase(grid, CAL_START)}, with one threshold set
+    on the 2019 calibration year alone, so that the median grid raises `rate` alerts that year, then
+    frozen for the run. Returns ([(grid, start)] in the run, threshold)."""
     from .. import data
-    tb = {g: data.timebase(g) for g in p}
+    from ..config import CAL_END, CAL_START
+    tb = {g: data.timebase(g, CAL_START) for g in p}
     live = {g: tb[g]["in_warmup"].to_numpy() == 0 for g in p}
-    yrs = {g: data.scored_years(g) for g in p}
-    n = lambda th: np.median([len(alert_starts(p[g], live[g], th)) / yrs[g] for g in p])
-    lo, hi = 0.5, 1.0                                    # bisection: the rate falls as the threshold rises
+    cal = {g: (tb[g]["timestamp"] <= CAL_END).to_numpy() for g in p}
+    yrs = {g: (live[g] & cal[g]).sum() / 8766 for g in p}
+    n = lambda th: np.median([cal[g][alert_starts(p[g], live[g], th)].sum() / yrs[g] for g in p])
+    lo, hi = 0.5, 1.0                                    # bisection: the 2019 rate falls as the threshold rises
     for _ in range(40):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if n(mid) > rate else (lo, mid)
-    return [(g, t) for g in p for t in tb[g]["timestamp"].to_numpy()[alert_starts(p[g], live[g], hi)]]
-
+    out = []
+    for g in p:
+        run = data.timebase(g)
+        t0 = run.loc[run.in_warmup == 0, "timestamp"].iloc[0]
+        ts = tb[g]["timestamp"].to_numpy()[alert_starts(p[g], live[g], hi)]
+        out += [(g, t) for t in ts if t >= t0]
+    return out, hi

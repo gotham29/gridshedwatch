@@ -111,19 +111,19 @@ def _score_v4(a):
         return
     print(f"\n{a.name or a.file}  ({s['seeds']} seed{'s' if s['seeds'] > 1 else ''}), protocol v4.0")
     print(f"  primary comparison     {s['caught_before_notice']:g} of {s['with_notice']} caught before the operator's first notice; "
-          f"skill {s['skill']:g} (grids that shed alerted minus quiet grids alerted in the storm weeks); "
+          f"skill {s['skill']:g} (grids that shed alerted minus quiet grids alerted in the storm windows); "
           f"read against the forecast baseline below")
     bn = ", ".join(f"{k} {v:g}" for k, v in s["before_notice_by_storm"].items())
     sk = ", ".join(f"{k} {v:g}" for k, v in s["skill_by_storm"].items())
     print(f"  by storm               before notice: {bn}; skill: {sk}")
-    print(f"                         ahead on a number only if leading in most storms it covers (2 of 3 before notice, both for skill)")
+    print(f"                         ahead on a number only if leading in every storm it covers (storms with a notice before notice, Uri and Elliott for skill)")
     by = ", ".join(f"{k} {v:g}" for k, v in s["caught_by_storm"].items())
     print(f"  load sheds caught      {s['caught']:g} of 8 ({by}); {s['caught_before_notice']:g} of {s['with_notice']} before the operator's first notice, "
           f"{s['caught_before_public']:g} before its first public notice")
     print(f"  median lead            {s['median_lead_h']} h")
     print(f"  false alarms per year  median grid {s['fa_median']}, worst grid {s['fa_worst']} ({s['fa_worst_grid']})")
     print(f"  storm-hit quiet grids  {s['storm_hit_alerted_pct']}% alerted (of {s['storm_hit_n']}); grids that shed {s['shed_alerted_pct']}%")
-    print(f"  every quiet grid       {s['storm_quiet_all_alerted_pct']}% alerted in the storm weeks (of {s['storm_quiet_all_n']})")
+    print(f"  every quiet grid       {s['storm_quiet_all_alerted_pct']}% alerted in the storm windows (of {s['storm_quiet_all_n']})")
     if "chance_share" in s:
         print(f"  seasonal chance        moved copies catch {s['chance_mean']} on average; share doing as well {s['chance_share']}; "
               f"before notice {s['chance_before_notice_mean']} on average, {s['chance_before_notice_as_many']} of 2,000 as many")

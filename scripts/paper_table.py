@@ -3,12 +3,11 @@
 
 Usage: python scripts/paper_table.py [forecast import csd random]
 Each baseline gives every hour one score, its percentile among all its earlier values from 2019 on.
-An alert starts at the third hour in a row at or above a threshold (baselines.alert_starts), and the
-next alert needs the score to drop below it first. Each threshold is set on 2019 alone, before any
+An alert starts at the third hour in a row at or above a threshold (baselines.alert_starts) and is
+raised when EIA has published that hour's data: the day-ahead forecast by 10 a.m. Eastern on its own
+day, demand and net generation by 10 a.m. Eastern the next day (baselines.published). Each threshold is set on 2019 alone, before any
 event, so that the median grid raises 12 alerts that year, then frozen for 2020 to 2026. Random alerts
-are placed at random hours, 12 a year on each grid, with 20 seeds. The import baseline and the
-early-warning indicator are moved a day later, since EIA publishes net generation the next morning
-(the import baseline does this itself, in baselines/imanom.py). Alerts are written in the submission
+are placed at random hours, 12 a year on each grid, with 20 seeds. Alerts are written in the submission
 format to results/v4.0/alerts/<baseline>.csv, so `gridshedwatch score-alerts` gives the same numbers,
 and the table to results/v4.0/baselines.csv, with each threshold."""
 import json
@@ -25,17 +24,14 @@ from gridshedwatch.baselines import alerts_frozen, csd, dfanom, imanom, to_p  # 
 from gridshedwatch.config import CAL_START  # noqa: E402
 
 RATE, RANDOM_SEEDS = 12, 20
+DAYS_LATE = {"forecast": 0, "import": 1, "csd": 1}   # days after its own day that EIA publishes the data
 OUT = ROOT / "results" / "v4.0"
-
-
-def late(p, hours: int = 24):
-    return pd.Series(p).shift(hours).fillna(0).to_numpy()
 
 
 BASELINES = {                       # name: one percentile score per hour for a grid
     "forecast": lambda g: dfanom.scores(g, CAL_START).iloc[:, 0].to_numpy(),
     "import": lambda g: imanom.scores(g, CAL_START).iloc[:, 0].to_numpy(),
-    "csd": lambda g: late(to_p(csd.scores(g, CAL_START).mean(axis=1).to_numpy())),
+    "csd": lambda g: to_p(csd.scores(g, CAL_START).mean(axis=1).to_numpy()),
     "random": None,
 }
 
@@ -57,7 +53,7 @@ def alerts(name: str) -> pd.DataFrame:
     _, _, grids, _, _ = verify.setup()
     if name == "random":
         return pd.DataFrame(random_alerts(grids), columns=["seed", "grid", "start_utc"]), None
-    pairs, threshold = alerts_frozen({g: BASELINES[name](g) for g in grids}, RATE)
+    pairs, threshold = alerts_frozen({g: BASELINES[name](g) for g in grids}, RATE, DAYS_LATE[name])
     return pd.DataFrame([(0, g, t) for g, t in pairs], columns=["seed", "grid", "start_utc"]), threshold
 
 

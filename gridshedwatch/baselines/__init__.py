@@ -124,17 +124,43 @@ def alert_starts(p: np.ndarray, live: np.ndarray, threshold: float, hours: int =
     return np.flatnonzero(run == hours)
 
 
-def alerts_frozen(p: dict, rate: float) -> tuple:
-    """Alerts from hourly scores {grid: array on data.timebase(grid, CAL_START)}, with one threshold set
-    on the 2019 calibration year alone, so that the median grid raises `rate` alerts that year, then
-    frozen for the run. Returns ([(grid, start)] in the run, threshold)."""
+PUBLISH_ET_HOUR = 10   # EIA posts each day's files by about 10 a.m. Eastern (EIA-930 user guide)
+
+
+def published(ts, days_late: int) -> np.ndarray:
+    """When EIA has published the data behind each hour (UTC timestamps): 10 a.m. Eastern on the hour's
+    Eastern date plus `days_late` days. The day-ahead forecast for a day is out that morning
+    (days_late=0); demand and net generation for a day the next morning (days_late=1)."""
+    et = pd.DatetimeIndex(ts).tz_localize("UTC").tz_convert("America/New_York")
+    out = (et.normalize() + pd.Timedelta(days=days_late) + pd.Timedelta(hours=PUBLISH_ET_HOUR))
+    return out.tz_convert("UTC").tz_localize(None).to_numpy()
+
+
+def alerts_frozen(p: dict, rate: float, days_late: int) -> tuple:
+    """Alerts from hourly scores {grid: array on data.timebase(grid, CAL_START)}. An alert starts at the
+    ALERT_HOURS-th hour in a row at or above the threshold and is raised when EIA has published that
+    hour's data (`published`); alerts raised at the same moment are one. One threshold is set on the
+    2019 calibration year alone, so that the median grid raises `rate` alerts that year, then frozen for
+    the run. Returns ([(grid, raised)] in the run, threshold)."""
     from .. import data
     from ..config import CAL_END, CAL_START
     tb = {g: data.timebase(g, CAL_START) for g in p}
+    ts = {g: tb[g]["timestamp"].to_numpy() for g in p}
     live = {g: tb[g]["in_warmup"].to_numpy() == 0 for g in p}
-    cal = {g: (tb[g]["timestamp"] <= CAL_END).to_numpy() for g in p}
-    yrs = {g: (live[g] & cal[g]).sum() / 8766 for g in p}
-    n = lambda th: np.median([cal[g][alert_starts(p[g], live[g], th)].sum() / yrs[g] for g in p])
+    cal_h = {g: (live[g] & (ts[g] <= np.datetime64(CAL_END))).sum() / 8766 for g in p}
+
+    def raised(g, th):
+        i = alert_starts(p[g], live[g], th)
+        return ts[g][i], np.unique(published(ts[g][i], days_late))
+
+    def n(th):
+        out = []
+        for g in p:
+            hours, at = raised(g, th)
+            cal = np.unique(published(hours[hours <= np.datetime64(CAL_END)], days_late))
+            out.append(len(cal) / cal_h[g])
+        return np.median(out)
+
     lo, hi = 0.5, 1.0                                    # bisection: the 2019 rate falls as the threshold rises
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -143,6 +169,5 @@ def alerts_frozen(p: dict, rate: float) -> tuple:
     for g in p:
         run = data.timebase(g)
         t0 = run.loc[run.in_warmup == 0, "timestamp"].iloc[0]
-        ts = tb[g]["timestamp"].to_numpy()[alert_starts(p[g], live[g], hi)]
-        out += [(g, t) for t in ts if t >= t0]
+        out += [(g, pd.Timestamp(t)) for t in raised(g, hi)[1] if t >= np.datetime64(t0)]
     return out, hi

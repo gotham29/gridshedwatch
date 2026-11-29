@@ -15,12 +15,13 @@ whether a warning would actually have come in time. GridShedWatch is that test: 
 those eight load sheds, public hourly data, and one fixed scoring procedure that any method can
 be run through.
 
-**What it shows so far.** Four simple baselines set the bar, each with its alert threshold set on
-2019, before any of the events. One built on the operators' own day-ahead demand forecast catches
-all 8 load sheds, but only 1 of them a day or more ahead. One that watches how much a grid leans on
-imports catches 4 a day or more ahead, which none of its 2,000 seasonally moved copies matches, but
-misses the other 4. No baseline both warns a day ahead and stays quiet on the grids a storm spared.
-That is the open problem.
+**What it shows so far.** Four simple baselines set the bar. Each has its threshold set on 2019,
+before any of the events, and raises an alert only once EIA has published the data it uses. One
+built on the operators' own day-ahead demand forecast catches 7 of the 8 load sheds, but only 2 a
+day or more ahead. One that watches how much a grid leans on imports catches 4 a day or more ahead,
+more than any of its seasonally moved copies, and alerts on half as many of the grids a storm
+spared, but misses 3 load sheds. No baseline catches every load shed a day ahead while staying
+quiet on the spared grids. That is the open problem.
 
 The idea behind it isn't new. The National Weather Service has
 [scored its warnings for decades](https://doi.org/10.1175/waf-d-18-0120.1) on three numbers read
@@ -65,22 +66,24 @@ rows are the primary numbers.
 
 | | Random (20 seeds) | Forecast | Import | Early-warning |
 |---|---|---|---|---|
-| **Caught a day or more ahead** (of 8) | 1.7 | 1 | 4 | 5 |
-| moved copies doing as well (of 2,000) | 475 | 539 | 0 | 529 |
-| **Skill score** | -0.02 | 0.73 | 0.45 | 0.28 |
-| Load sheds caught (of 8) | 2.0 | 8 | 4 | 5 |
-| Median lead (h) | 92 | 10 | 90 | 119 |
+| **Caught a day or more ahead** (of 8) | 1.7 | 2 | 4 | 5 |
+| moved copies doing as well (of 2,000) | 475 | 279 | 0 | 525 |
+| **Skill score** | -0.02 | 0.60 | 0.58 | 0.25 |
+| Load sheds caught (of 8) | 2.0 | 7 | 5 | 5 |
+| Median lead (h) | 92 | 20 | 64 | 116 |
 | Caught before the operator's first notice (of 4) | 0.2 | 0 | 0 | 1 |
-| False alarms per year, median / worst grid | 11.6 / 12.3 | 5.3 / 12.5 | 6.6 / 14.0 | 14.5 / 23.8 |
-| Forecast baseline at about the same rate (caught; a day ahead; skill) | 8; 3; 0.59 | | 8; 1; 0.69 | 8; 5; 0.56 |
+| False alarms per year, median / worst grid | 11.6 / 12.3 | 6.9 / 16.2 | 8.8 / 18.6 | 16.0 / 26.5 |
+| Every quiet grid alerted in the storms (of 75) | 25% | 25% | 13% | 32% |
+| Forecast baseline at about the same rate (caught; a day ahead; skill) | 7; 3; 0.55 | | 7; 3; 0.55 | 7; 5; 0.48 |
 
 Each data-driven baseline gives every hour one score, its percentile among all earlier values since
-2019, and an alert starts at the third hour in a row at or above a threshold. Each threshold is set
-on 2019 alone, so that the median grid raises 12 alerts that year, and frozen for the run. Random
+2019, and an alert starts at the third hour in a row at or above a threshold. It is raised once EIA
+has published that hour's data: the day's forecast by 10 a.m. Eastern that day, demand and net
+generation by 10 a.m. Eastern the next day. Each threshold is set on 2019 alone, so that the median grid raises 12 alerts that year, and frozen for the run. Random
 alerts are placed at random hours, 12 a year on each grid. A notice counts only when the operator
 issued it. ERCOT, CAISO, SPP and MISO did before their load sheds, and we found none from the
-Elliott operators, so notices are shown as context. The forecast baseline knows the coming weather, so it catches every
-load shed, but mostly on the day. Eight load sheds from three storms can show whether a method
+Elliott operators, so notices are shown as context. The forecast baseline knows the coming weather, so it catches nearly
+every load shed, but mostly within a day. Eight load sheds from three storms can show whether a method
 carries warning, not rank close methods. The full table, by storm, is in the paper and
 `results/v4.0/baselines.csv`.
 
@@ -137,17 +140,17 @@ alerted, the seasonal chance baseline, and the forecast baseline at about the sa
 
 ```
 Import baseline  (1 seed), protocol v4.0
-  primary comparison     4 of 8 caught a day or more ahead; skill 0.45 (grids that shed alerted minus quiet grids alerted in the storm windows); read against the forecast baseline below
-  by storm               a day ahead: Aug 2020 heat wave 0, Elliott 1, Uri 3; skill: Uri 0.85, Elliott 0.16
+  primary comparison     4 of 8 caught a day or more ahead; skill 0.58 (grids that shed alerted minus quiet grids alerted in the storm windows); read against the forecast baseline below
+  by storm               a day ahead: Aug 2020 heat wave 0, Elliott 1, Uri 3; skill: Uri 0.85, Elliott 0.39
                          ahead on a number only if leading in most storms it covers (2 of 3 a day ahead, both for skill)
-  load sheds caught      4 of 8 (Aug 2020 heat wave 0, Elliott 1, Uri 3); 0 of 4 before the operator's first notice, 3 before its first public notice
-  median lead            90.0 h
-  false alarms per year  median grid 6.6, worst grid 14.0 (psco)
-  storm-hit quiet grids  19% alerted (of 32); grids that shed 57%
-  every quiet grid       12% alerted in the storm windows (of 75)
-  seasonal chance        moved copies catch 0.96 on average; share doing as well 0.0005; a day ahead 0.86 on average, 0 of 2,000 as many
+  load sheds caught      5 of 8 (Aug 2020 heat wave 0, Elliott 2, Uri 3); 0 of 4 before the operator's first notice, 4 before its first public notice
+  median lead            64.0 h
+  false alarms per year  median grid 8.8, worst grid 18.6 (psco)
+  storm-hit quiet grids  19% alerted (of 32); grids that shed 71%
+  every quiet grid       13% alerted in the storm windows (of 75)
+  seasonal chance        moved copies catch 1.09 on average; share doing as well 0.0005; a day ahead 0.99 on average, 0 of 2,000 as many
 
-  forecast baseline at a similar rate (7.3 false alarms/yr, median grid): caught 8 of 8, 1 a day ahead, 0 before notice, median lead 11 h, worst grid 16.5, skill 0.69
+  forecast baseline at a similar rate (10.1 false alarms/yr, median grid): caught 7 of 8, 3 a day ahead, 0 before notice, median lead 20 h, worst grid 22.9, skill 0.55
 ```
 
 List alerts for all 48 grids (`data.grids("2.0")`), since a grid left out counts as raising none.

@@ -14,6 +14,9 @@ a package patch release never changes a score.
 - The operator's first notice counts only notices the operator issued. Region-wide NERC and SERC
   notices and signs found only in later reviews stay in `operator_notices.yaml` but are not
   counted, so 4 load sheds have a notice before onset.
+- Alerts are raised when EIA has published the data behind them (`baselines.published`): the day-ahead
+  forecast by 10 a.m. Eastern on its own day, demand and net generation by 10 a.m. Eastern the next day.
+  This replaces the flat one-day delay; `baselines/imanom.py` no longer shifts its scores.
 - The primary numbers are catches a day or more ahead (`caught_day_ahead`, with its seasonal chance
   check via `chance_v3(min_lead=...)`) and the skill score; catches before the operator's notice are
   reported as context.

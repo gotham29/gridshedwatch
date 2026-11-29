@@ -34,7 +34,7 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
 - **Known limits.**
   - Seven of the 8 events come from two winter storms.
   - Grid totals do not show generator outages or fuel shortages, and an emergency in a small part of a large grid is diluted.
-  - EIA publishes net generation the next morning and revises values later, so a replay shows more than a method would have seen live.
+  - Baselines raise alerts only once EIA has published each hour's data, but they see EIA's later revisions, so a replay shows a little more than a method would have seen live.
   - Onsets are not all the same kind of moment.
   - Operator notices were collected only around load sheds, so their false-alarm rate is unknown.
 - **Responsible use.** Results should be read with the operators' notices beside them. A warning issued outside an operator's own channels can confuse the public, and a method that does well here has been tested on 8 events only.

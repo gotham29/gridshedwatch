@@ -23,7 +23,7 @@ def main(rates=RATES):
     out = verify.FORECAST_LADDER
     rows = pd.read_csv(out).to_dict("records") if out.exists() and rates != RATES else []
     for r in rates:
-        pairs, threshold = alerts_frozen(p, r)
+        pairs, threshold = alerts_frozen(p, r, 0)
         s = verify.score({0: pairs}, chance=False)
         rows = [x for x in rows if x["rate"] != r] + [dict(rate=r, threshold=threshold, **{k: v for k, v in s.items() if not isinstance(v, dict)})]
         print(rows[-1], flush=True)

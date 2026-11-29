@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the paper's baselines table (protocol v4.0) from the package and the frozen snapshot.
 
-Usage: python scripts/paper_table.py [forecast import csd random]
+Usage: python scripts/paper_table.py [forecast forecast_early import csd random]
 Each baseline gives every hour one score, its percentile among all its earlier values from 2019 on.
 An alert starts at the third hour in a row at or above a threshold (baselines.alert_starts) and is
 raised when EIA has published that hour's data: the day-ahead forecast by 10 a.m. Eastern on its own
@@ -24,12 +24,14 @@ from gridshedwatch.baselines import alerts_frozen, csd, dfanom, imanom, to_p  # 
 from gridshedwatch.config import CAL_START  # noqa: E402
 
 RATE, RANDOM_SEEDS = 12, 20
-DAYS_LATE = {"forecast": 0, "import": 1, "csd": 1}   # days after its own day that EIA publishes the data
+DAYS_LATE = {"forecast": 0, "forecast_early": -1, "import": 1, "csd": 1}   # days after its own day the data are out
+# forecast_early: the same forecasts a day earlier, as the operators have them (a sensitivity check)
 OUT = ROOT / "results" / "v4.0"
 
 
 BASELINES = {                       # name: one percentile score per hour for a grid
     "forecast": lambda g: dfanom.scores(g, CAL_START).iloc[:, 0].to_numpy(),
+    "forecast_early": lambda g: dfanom.scores(g, CAL_START).iloc[:, 0].to_numpy(),
     "import": lambda g: imanom.scores(g, CAL_START).iloc[:, 0].to_numpy(),
     "csd": lambda g: to_p(csd.scores(g, CAL_START).mean(axis=1).to_numpy()),
     "random": None,

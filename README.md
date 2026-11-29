@@ -18,7 +18,8 @@ be run through.
 **What it shows so far.** Four simple baselines set the bar. Each has its threshold set on 2019,
 before any of the events, and raises an alert only once EIA has published the data it uses. One
 built on the operators' own day-ahead demand forecast catches 7 of the 8 load sheds, but only 2 a
-day or more ahead. One that watches how much a grid leans on imports catches 4 a day or more ahead,
+day or more ahead, since EIA posts each forecast on the morning of the day it covers (given the
+same forecasts a day earlier, as the operators have them, it catches all 8, 7 a day ahead). One that watches how much a grid leans on imports catches 4 a day or more ahead,
 more than any of its seasonally moved copies, and alerts on half as many of the grids a storm
 spared, but misses 3 load sheds. No baseline catches every load shed a day ahead while staying
 quiet on the spared grids. That is the open problem.

@@ -12,7 +12,7 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
 
 - **Events** (`gridshedwatch/events.yaml`). Every firm load shed of at least 250 MW caused by a supply shortfall in a balancing authority that reports to EIA-930, from January 2020 to September 2026, as found in NERC's annual load-shed tables and DOE OE-417 reports. There are 8. Each has an onset time, what kind of record the onset comes from, its size and its sources. Every exclusion is listed with its reason. Events in 2026 stay provisional until NERC's 2027 table.
 - **Masked emergencies** (`events.yaml`, `near_miss`). Smaller documented supply emergencies on the benchmark grids, namely EEA 2 or 3 declarations without a qualifying load shed, and load sheds under 250 MW. They are neither scored as events nor counted as false alarms.
-- **Grids and data** (`gridshedwatch/snapshot_v2.0/`). Hourly demand, day-ahead demand forecast and net generation from EIA-930 for 48 balancing authorities, January 2019 to October 2026, in UTC, with SHA-256 checksums. Eight had a load shed, and 40 quiet grids had none. A grid is included if at least 90% of its hours are present in 2019 and in 2020 to 2026. Data-quality flags are reported in `quality.csv` but never used to drop a grid.
+- **Grids and data** (`gridshedwatch/snapshot_v2.0/`). Hourly demand, day-ahead demand forecast and net generation from EIA-930 for 48 balancing authorities, January 2019 to October 2026, in UTC, with SHA-256 checksums. Eight had a load shed, and 40 quiet grids had none. A grid is included if at least 90% of its hours are present in 2019 and in 2020 to 2026. Data-quality flags are reported in `quality.csv` but never used to drop a grid; only the coverage rule does, counting the hours that pass the bad-data filter below.
 - **Operator notices** (`gridshedwatch/operator_notices.yaml`). Every notice found from each operator in the week before its load shed, with its time, whether it went to the public or only to the industry, and its sources. Only notices the operator itself issued count. Region-wide notices from NERC or a regional entity, and signs found only in later reviews, are listed but not counted.
 - **Baseline results** (`results/v4.0/`). The four baselines' alerts in the submission format, the table they give and each threshold, set on 2019.
 - **Labels.** The onset times are the only labels. There are no hourly labels.
@@ -23,7 +23,7 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
 ## Collection
 
 - **EIA-930.** Pulled from the EIA Open Data API in October 2026 (`scripts/pull_eia930.py`). EIA revises its values after release, so the frozen snapshot, not the live API, defines the benchmark.
-- **Events and onsets.** From NERC's State of Reliability reports, the FERC-NERC reviews of Winter Storms Uri and Elliott, CAISO's review of August 2020, and operators' own reports and filings. Where the declaration time is not published, the first load-shed directive is used, fixed in advance.
+- **Events and onsets.** From NERC's State of Reliability reports, the FERC-NERC reviews of Winter Storms Uri and Elliott, CAISO's review of August 2020, and operators' own reports and filings. Where the declaration time is not published, the first load-shed directive or request is used.
 - **Operator notices.** Collected by hand from operators' reports, filings, news releases and news coverage at the time, each tied to its source.
 - **Who collected it?** The author.
 

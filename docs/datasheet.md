@@ -13,7 +13,7 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
 - **Events** (`gridshedwatch/events.yaml`). Every firm load shed of at least 250 MW caused by a supply shortfall in a balancing authority that reports to EIA-930, from January 2020 to September 2026, as found in NERC's annual load-shed tables and DOE OE-417 reports. There are 8. Each has an onset time, what kind of record the onset comes from, its size and its sources. Every exclusion is listed with its reason. Events in 2026 stay provisional until NERC's 2027 table.
 - **Masked emergencies** (`events.yaml`, `near_miss`). Smaller documented supply emergencies on the benchmark grids, namely EEA 2 or 3 declarations without a qualifying load shed, and load sheds under 250 MW. They are neither scored as events nor counted as false alarms.
 - **Grids and data** (`gridshedwatch/snapshot_v2.0/`). Hourly demand, day-ahead demand forecast and net generation from EIA-930 for 48 balancing authorities, January 2019 to October 2026, in UTC, with SHA-256 checksums. Eight had a load shed, and 40 quiet grids had none. A grid is included if at least 90% of its hours are present in 2019 and in 2020 to 2026. Data-quality flags are reported in `quality.csv` but never used to drop a grid.
-- **Operator notices** (`gridshedwatch/operator_notices.yaml`). Every notice found from each operator in the week before its load shed, with its time, whether it went to the public or only to the industry, and its sources.
+- **Operator notices** (`gridshedwatch/operator_notices.yaml`). Every notice found from each operator in the week before its load shed, with its time, whether it went to the public or only to the industry, and its sources. Region-wide notices from NERC or a regional entity are listed but not counted as the operator's notice.
 - **Baseline results** (`results/v4.0/`). The four baselines' alerts in the submission format, and the table they give.
 - **Labels.** The onset times are the only labels. There are no hourly labels.
 - **Missing data.** Missing hours are carried forward, so a gap cannot make a signal jump. Values at or below zero, or above twice the 2019 99.9th percentile, are dropped first.
@@ -36,7 +36,6 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
   - Grid totals do not show generator outages or fuel shortages, and an emergency in a small part of a large grid is diluted.
   - EIA publishes net generation the next morning and revises values later, so a replay shows more than a method would have seen live.
   - Onsets are not all the same kind of moment.
-  - The alert rule the baselines share was designed in an earlier release using three of the events.
   - Operator notices were collected only around load sheds, so their false-alarm rate is unknown.
 - **Responsible use.** Results should be read with the operators' notices beside them. A warning issued outside an operator's own channels can confuse the public, and a method that does well here has been tested on 8 events only.
 

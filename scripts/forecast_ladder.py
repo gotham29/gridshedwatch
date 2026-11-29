@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build gridshedwatch/forecast_ladder.csv: the forecast baseline (baselines/dfanom.py through the shared
-watch rule) at a ladder of alert rates, each scored by protocol v4.0 (gridshedwatch/verify.py).
-`gridshedwatch score-alerts` reads it to show the baseline at a submission's own false-alarm rate."""
+"""Build gridshedwatch/forecast_ladder.csv: the forecast baseline (baselines/dfanom.py, through the
+paper's 3-hour alert rule) at a ladder of alert rates, each scored by protocol v4.0
+(gridshedwatch/verify.py). `gridshedwatch score-alerts` reads it to show the baseline at a
+submission's own false-alarm rate."""
 import sys
 from pathlib import Path
 
@@ -9,25 +10,23 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from gridshedwatch import benchmark, verify  # noqa: E402
-from gridshedwatch.baselines import dfanom  # noqa: E402
+from gridshedwatch import verify  # noqa: E402
+from gridshedwatch.baselines import alerts_at_rate, dfanom  # noqa: E402
 
 RATES = (2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48)
 
 
-def main():
+def main(rates=RATES):
     _, _, grids, _, _ = verify.setup()
-    fn = benchmark.from_scores({0: {g: dfanom.scores(g) for g in grids}})
-    cal = benchmark.Calibrator(fn, [0], grids, "watch")
-    rows = []
-    for r in RATES:
-        op = cal(r)
-        st = benchmark.starts_at(fn, [0], grids, "watch", op["threshold"], op["persistence"])
-        s = verify.score({0: [(g, t) for (_, g), v in st.items() for t in v]}, chance=False)
-        rows.append(dict(rate=r, threshold=op["threshold"], **{k: v for k, v in s.items() if not isinstance(v, dict)}))
+    p = {g: dfanom.scores(g).iloc[:, 0].to_numpy() for g in grids}
+    out = verify.FORECAST_LADDER
+    rows = pd.read_csv(out).to_dict("records") if out.exists() and rates != RATES else []
+    for r in rates:
+        s = verify.score({0: alerts_at_rate(p, r)}, chance=False)
+        rows = [x for x in rows if x["rate"] != r] + [dict(rate=r, **{k: v for k, v in s.items() if not isinstance(v, dict)})]
         print(rows[-1], flush=True)
-    pd.DataFrame(rows).to_csv(verify.FORECAST_LADDER, index=False)
+    pd.DataFrame(rows).sort_values("rate").to_csv(out, index=False)
 
 
 if __name__ == "__main__":
-    main()
+    main(tuple(int(x) for x in sys.argv[1:]) or RATES)

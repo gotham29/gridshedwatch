@@ -109,3 +109,32 @@ def likelihood(score: np.ndarray, value: np.ndarray = None, learn: int = 60, sam
     cur = np.where((cur <= 1e-5) & (prev <= 1e-5), 1e-3, cur)
     out[prob:] = 1.0 - cur[prob:]
     return out
+
+
+ALERT_HOURS = 3      # the paper's rule: an alert starts at the third hour in a row at or above the threshold
+
+
+def alert_starts(p: np.ndarray, live: np.ndarray, threshold: float, hours: int = ALERT_HOURS) -> np.ndarray:
+    """Indices of alert starts for one hourly score: the `hours`-th hour in a row at or above the
+    threshold. The next alert needs the score to drop below the threshold first."""
+    hot = (np.asarray(p) >= threshold) & np.asarray(live, bool)
+    run = np.zeros(len(hot), dtype=int)
+    for i in np.flatnonzero(hot):
+        run[i] = run[i - 1] + 1 if i else 1
+    return np.flatnonzero(run == hours)
+
+
+def alerts_at_rate(p: dict, rate: float) -> list:
+    """(grid, start) pairs for hourly scores {grid: array on the grid's timebase}, with one threshold
+    set without event labels so that the median grid raises `rate` alert starts a year."""
+    from .. import data
+    tb = {g: data.timebase(g) for g in p}
+    live = {g: tb[g]["in_warmup"].to_numpy() == 0 for g in p}
+    yrs = {g: data.scored_years(g) for g in p}
+    n = lambda th: np.median([len(alert_starts(p[g], live[g], th)) / yrs[g] for g in p])
+    lo, hi = 0.5, 1.0                                    # bisection: the rate falls as the threshold rises
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if n(mid) > rate else (lo, mid)
+    return [(g, t) for g in p for t in tb[g]["timestamp"].to_numpy()[alert_starts(p[g], live[g], hi)]]
+

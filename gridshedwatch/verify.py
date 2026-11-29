@@ -44,7 +44,10 @@ def setup():
     grids = tuple(data.grids(VERSION4))
     shed = {e["grid"] for e in t1}
     notices = yaml.safe_load((PACKAGE / "operator_notices.yaml").read_text())["events"]
-    first = {g: min((pd.Timestamp(n["utc"]) for n in v.get("notices", [])), default=None) for g, v in notices.items()}
+    # the operator's own notices, including ones known from its later reviews; region-wide notices
+    # from NERC or a regional entity are listed in operator_notices.yaml but not counted
+    first = {g: min((pd.Timestamp(n["utc"]) for n in v.get("notices", []) if n.get("by") != "external"), default=None)
+             for g, v in notices.items()}
     from .protocol import _exposed
     units = []
     for storm in STORMS:
@@ -133,7 +136,8 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
     skill_by_storm = {st_: round(val[[u[0] == st_ and u[2] for u in units]].mean()
                                  - every[[u[0] == st_ for u in qa]].mean(), 2) for st_ in STORMS}
     shed = np.array([u[2] for u in units])
-    out = dict(seeds=len(seeds), caught=round(ev.groupby("seed").caught.sum().mean(), 1),
+    with_notice = sum(1 for e in t1 if first.get(e["grid"]) is not None and first[e["grid"]] < e["onset"])
+    out = dict(seeds=len(seeds), with_notice=with_notice, caught=round(ev.groupby("seed").caught.sum().mean(), 1),
                caught_by_storm={s: round(x.groupby("seed").caught.sum().mean(), 1) for s, x in ev.groupby("storm")},
                caught_before_notice=round(ev.groupby("seed").before_notice.sum().mean(), 1),
                caught_before_public=round(ev.groupby("seed").before_public.sum().mean(), 1),

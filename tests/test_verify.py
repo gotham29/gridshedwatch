@@ -11,5 +11,7 @@ def test_merge_within_24h():
 
 
 def test_forecast_baseline_reference():
-    s = verify.score(verify.read("results/v3.0/methods/dfanom/alerts.csv"), chance=False)
-    assert s["caught"] == 8 and s["caught_before_notice"] == 2 and s["storm_hit_n"] == 27
+    """The paper's forecast baseline (scripts/paper_table.py) scores as in its baselines table."""
+    s = verify.score(verify.read("results/v4.0/alerts/forecast.csv"), chance=False)
+    assert (s["caught"], s["caught_before_notice"], s["with_notice"], s["skill"]) == (8, 1, 6, 0.68)
+    assert (s["storm_hit_n"], s["storm_quiet_all_n"]) == (25, 75)

@@ -16,12 +16,12 @@ those eight load sheds, public hourly data, and one fixed scoring procedure that
 be run through.
 
 **What it shows so far.** Four simple baselines set the bar. One built on the operators' own
-day-ahead demand forecast catches all 8 load sheds, but beats the operator's first notice on only 1
-of the 7 that had one, and it alerts on most grids that weathered the same storms without trouble.
-One that watches how much a grid leans on imports catches only 5, but 3 of them before the
-operator's first notice. A standard early-warning indicator's catches cannot be told from seasonal
-luck. No baseline wins on both counts. The open question is whether any method can catch load sheds
-early and still stay quiet on the grids that didn't shed.
+day-ahead demand forecast catches all 8 load sheds, and no copy of its alerts moved to the same
+season in other years catches as many. But it beats the operator's first notice on only 1 of the 6
+that had one. Baselines that watch how much a grid leans on imports, or track an early-warning
+indicator, beat the first notice on 2, and hundreds of their own moved copies do as well. No
+baseline warns before the operators more often than chance. The open question is whether any
+method working from public data can.
 
 The idea behind it isn't new. The National Weather Service has
 [scored its warnings for decades](https://doi.org/10.1175/waf-d-18-0120.1) on three numbers read
@@ -66,20 +66,22 @@ The paper's four baselines, each at about 12 alerts a year on the median grid, s
 
 | | Random (5 seeds) | Forecast | Import | Early-warning |
 |---|---|---|---|---|
-| **Caught before first notice** (of 7) | 0 | 1 | 3 | 1 |
-| moved copies doing as well (of 2,000) | 2,000 | 761 | 38 | 1,410 |
-| **Skill score** | -0.04 | 0.68 | 0.48 | 0.35 |
-| Load sheds caught (of 8) | 1.0 | 8 | 5 | 4 |
-| Median lead (h) | 65 | 16 | 114 | 112 |
-| False alarms per year, median / worst grid | 11.9 / 13.2 | 9.8 / 21.2 | 9.7 / 22.6 | 10.6 / 19.5 |
-| Storm-hit quiet grids alerted (of 26) | 21% | 88% | 19% | 42% |
+| **Caught before first notice** (of 6) | 0.4 | 1 | 2 | 2 |
+| moved copies doing as well (of 2,000) | 1,738 | 756 | 540 | 1,003 |
+| **Skill score** | -0.08 | 0.68 | 0.48 | 0.51 |
+| Load sheds caught (of 8) | 0.8 | 8 | 5 | 6 |
+| moved copies catching as many (of 2,000) | 1,995 | 0 | 7 | 97 |
+| Median lead (h) | 59 | 16 | 92 | 125 |
+| False alarms per year, median / worst grid | 11.6 / 13.1 | 9.1 / 20.7 | 9.4 / 21.8 | 10.2 / 15.5 |
+| Storm-hit quiet grids alerted (of 25) | 22% | 92% | 20% | 40% |
 
-The forecast baseline knows the coming weather, so it catches every load shed, but mostly after the
-operator has already said something, and it alerts on most grids the same storms hit. The import
-baseline beats the first notice more often than its moved copies do (38 of 2,000 do as well), but it
-misses 3 load sheds. The early-warning indicator does no better than its moved copies. Eight load
-sheds from three storms can show whether a method carries warning, not rank close methods. The full
-table, by storm, is in the paper and `results/v4.0/baselines.csv`.
+Each baseline gives every hour one score, and an alert starts at the third hour in a row above a
+threshold set so the median grid raises 12 alerts a year. The forecast baseline knows the coming
+weather, so it catches every load shed, but mostly after the operator has already said something,
+and it alerts on most grids the same storms hit. The import baseline and the early-warning
+indicator beat the first notice a little more often, but no more often than their own alerts moved
+to other years do. Eight load sheds from three storms can show whether a method carries warning,
+not rank close methods. The full table, by storm, is in the paper and `results/v4.0/baselines.csv`.
 
 ## Quick start
 
@@ -133,18 +135,18 @@ median lead, false alarms per year (median and worst grid), the share of storm-h
 alerted, the seasonal chance baseline, and the forecast baseline at about the same false-alarm rate:
 
 ```
-Random alerts  (5 seeds), protocol v4.0
-  primary comparison     0 of 7 caught before the operator's first notice; skill -0.04 (grids that shed alerted minus quiet grids alerted in the storm weeks); read against the forecast baseline below
-  by storm               before notice: Aug 2020 heat wave 0, Elliott 0, Uri 0; skill: Uri 0.01, Elliott -0.08
+Import baseline  (1 seed), protocol v4.0
+  primary comparison     2 of 6 caught before the operator's first notice; skill 0.48 (grids that shed alerted minus quiet grids alerted in the storm weeks); read against the forecast baseline below
+  by storm               before notice: Aug 2020 heat wave 1, Elliott 1, Uri 0; skill: Uri 0.88, Elliott 0.19
                          ahead on a number only if leading in most storms it covers (2 of 3 before notice, both for skill)
-  load sheds caught      1 of 8 (Aug 2020 heat wave 0, Elliott 0.4, Uri 0.6); 0 of 7 before the operator's first notice, 1 before its first public notice
-  median lead            65.0 h
-  false alarms per year  median grid 11.9, worst grid 13.2 (ava)
-  storm-hit quiet grids  21% alerted (of 26); grids that shed 14%
-  every quiet grid       18% alerted in the storm weeks (of 76)
-  seasonal chance        moved copies catch 1.77 on average; share doing as well 0.973; before notice 0.72 on average, 2000 of 2,000 as many
+  load sheds caught      5 of 8 (Aug 2020 heat wave 1, Elliott 1, Uri 3); 2 of 6 before the operator's first notice, 5 before its first public notice
+  median lead            92.0 h
+  false alarms per year  median grid 9.4, worst grid 21.8 (psco)
+  storm-hit quiet grids  20% alerted (of 25); grids that shed 57%
+  every quiet grid       9% alerted in the storm weeks (of 75)
+  seasonal chance        moved copies catch 1.41 on average; share doing as well 0.004; before notice 1.0 on average, 540 of 2,000 as many
 
-  forecast baseline at a similar rate (12.5 false alarms/yr, median grid): caught 8 of 8, 1 before notice, 5 before public notice, median lead 24 h, worst grid 25.7, skill 0.64
+  forecast baseline at a similar rate (9.1 false alarms/yr, median grid): caught 8 of 8, 1 before notice, 4 before public notice, median lead 16 h, worst grid 20.7, skill 0.68
 ```
 
 List alerts for all 48 grids (`data.grids("2.0")`), since a grid left out counts as raising none.

@@ -110,7 +110,7 @@ def _score_v4(a):
         print(json.dumps(dict(method=s, forecast_baseline_same_rate=f), indent=2, default=float))
         return
     print(f"\n{a.name or a.file}  ({s['seeds']} seed{'s' if s['seeds'] > 1 else ''}), protocol v4.0")
-    print(f"  primary comparison     {s['caught_before_notice']:g} of 7 caught before the operator's first notice; "
+    print(f"  primary comparison     {s['caught_before_notice']:g} of {s['with_notice']} caught before the operator's first notice; "
           f"skill {s['skill']:g} (grids that shed alerted minus quiet grids alerted in the storm weeks); "
           f"read against the forecast baseline below")
     bn = ", ".join(f"{k} {v:g}" for k, v in s["before_notice_by_storm"].items())
@@ -118,7 +118,7 @@ def _score_v4(a):
     print(f"  by storm               before notice: {bn}; skill: {sk}")
     print(f"                         ahead on a number only if leading in most storms it covers (2 of 3 before notice, both for skill)")
     by = ", ".join(f"{k} {v:g}" for k, v in s["caught_by_storm"].items())
-    print(f"  load sheds caught      {s['caught']:g} of 8 ({by}); {s['caught_before_notice']:g} of 7 before the operator's first notice, "
+    print(f"  load sheds caught      {s['caught']:g} of 8 ({by}); {s['caught_before_notice']:g} of {s['with_notice']} before the operator's first notice, "
           f"{s['caught_before_public']:g} before its first public notice")
     print(f"  median lead            {s['median_lead_h']} h")
     print(f"  false alarms per year  median grid {s['fa_median']}, worst grid {s['fa_worst']} ({s['fa_worst_grid']})")

@@ -1,123 +1,54 @@
 # GridShedWatch: datasheet
 
-Following the questions of *Datasheets for Datasets* (Gebru et al., 2021), for the benchmark as
-a whole: the event list, the data snapshot, the operator-notice timelines and the scoring.
-Details are in [events.md](events.md), [scoring.md](scoring.md) and
-[protocol_v3.md](protocol_v3.md) (the scoring protocol); this page points to them rather than
-repeating them. Earlier releases stay reproducible from their tags.
+This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al., 2021) for the benchmark as a whole: the event list, the data snapshot, the operator notices and the scorer. It describes benchmark release 1.3.0 (protocol v4.0).
 
 ## Motivation
 
-- **Why was it created?** To give early-warning methods for grid emergencies a common,
-  public test. Many methods claim to detect grid stress early, but each is evaluated on its own
-  events, data and metric, usually per hour on simulated grids or a single storm, so none can
-  be compared. GridShedWatch fixes the events and the scoring, and provides frozen data and shared signals.
-- **Who created it?** Sam Heiserman (independent; htm-monitor / DataGrip LLC). One of the
-  reference methods, HTM, is run through htm-monitor, software the author develops as an HTM
-  practitioner; it is scored by the same path as the others, and the benchmark code does not
-  depend on it.
-- **Funding:** none.
+- **Why was it created?** Many methods claim to warn of grid emergencies early, but each is tested on its own events, data and metric, so none can be compared. GridShedWatch fixes a set of real events, a frozen copy of public data and one way of scoring alerts.
+- **Who created it?** Sam Heiserman, DataGrip LLC.
+- **Funding.** None.
 
 ## Composition
 
-- **Events (`gridshedwatch/events.yaml`; one table in `docs/events.csv`):** 10 instances in two
-  tiers. Tier 1 (8): every operator-initiated firm load shed caused by insufficient supply in
-  North America, Jan 2020 to Sep 2026, of at least 250 MW at its worst, in a balancing authority
-  that reports to EIA-930; complete under the rule, checked against NERC's annual *State of
-  Reliability* load-shed tables. Tier 2 (2): EEA 3 emergencies (NERC definition) for lack of
-  supply, with a documented emergency action and no firm load shed, each confirmed by two
-  independent sources; every candidate checked is in `docs/tier2_candidates.yaml`. Each event
-  has an onset time with its basis and source, its impact, and a split (3 development, 7
-  held-out). Exclusions and why are listed in events.md.
-- **Grids and data (`gridshedwatch/snapshot_v1.0/`, `snapshot_v2.0/`):** hourly demand (D),
-  day-ahead demand forecast (DF) and net generation (NG) from EIA-930 for 48 balancing
-  authorities, Jan 2019 to Oct 2026, UTC, with SHA-256 checksums: the 9 with events and 39
-  with none, which measure false alarms where nothing happened. A grid is included if it has at
-  least 90% coverage in 2019 and in 2020-2026; flat-demand and forecast-reporting flags
-  (`snapshot_v2.0/quality.csv`) are reported, never used to drop a grid. The five signals every
-  method sees are derived by one rule (`gridshedwatch/data.py`). Croissant metadata with
-  Responsible AI fields: `croissant.json`.
-- **Operator notices (`gridshedwatch/operator_notices.yaml`):** every notice found from each
-  operator in the week before its event, with time (UTC; marked when only the day is
-  published), audience (public or industry) and sources. They form the status-quo row.
-- **Reference results (`results/v3.0/`):** summary, per-event, per-grid, chance-baseline,
-  sensitivity and ablation results for 11 reference methods and the controls, plus per-hour
-  metrics. Reference scores are a release asset.
-- **Labels:** the onset times are the only labels. There are no per-hour labels.
-- **Missing data:** hours without all of D, DF and NG, and hours failing a bad-data filter set
-  from 2019 (values at or below zero, or above twice the 2019 99.9th percentile), are dropped
-  before signals are built; the remaining hours form each grid's timeline.
-- **Is it a sample?** No: it is every event meeting the rules in the period that public records
-  can name. Tier 1 is complete; Tier 2 is limited by public records, which rarely name the
-  balancing authority behind an EEA 3 (events.md). It is small (10 events, 7 from two winter
-  storms), which limits what any comparison can show; see *Known biases*.
-- **Personal or sensitive data:** none. All data are aggregate grid totals and public notices.
+- **Events** (`gridshedwatch/events.yaml`). Every firm load shed of at least 250 MW caused by a supply shortfall in a balancing authority that reports to EIA-930, from January 2020 to September 2026, as found in NERC's annual load-shed tables and DOE OE-417 reports. There are 8. Each has an onset time, what kind of record the onset comes from, its size and its sources. Every exclusion is listed with its reason. Events in 2026 stay provisional until NERC's 2027 table.
+- **Masked emergencies** (`events.yaml`, `near_miss`). Smaller documented supply emergencies on the benchmark grids, namely EEA 2 or 3 declarations without a qualifying load shed, and load sheds under 250 MW. They are neither scored as events nor counted as false alarms.
+- **Grids and data** (`gridshedwatch/snapshot_v2.0/`). Hourly demand, day-ahead demand forecast and net generation from EIA-930 for 48 balancing authorities, January 2019 to October 2026, in UTC, with SHA-256 checksums. Eight had a load shed, and 40 quiet grids had none. A grid is included if at least 90% of its hours are present in 2019 and in 2020 to 2026. Data-quality flags are reported in `quality.csv` but never used to drop a grid.
+- **Operator notices** (`gridshedwatch/operator_notices.yaml`). Every notice found from each operator in the week before its load shed, with its time, whether it went to the public or only to the industry, and its sources.
+- **Baseline results** (`results/v4.0/`). The four baselines' alerts in the submission format, and the table they give.
+- **Labels.** The onset times are the only labels. There are no hourly labels.
+- **Missing data.** Missing hours are carried forward, so a gap cannot make a signal jump. Values at or below zero, or above twice the 2019 99.9th percentile, are dropped first.
+- **Is it a sample?** No. It is every event meeting the rule in the period that public records name. It is small, with 8 events from three storms.
+- **Personal or sensitive data.** None. All data are grid totals and public notices.
 
 ## Collection
 
-- **EIA-930:** pulled from the EIA Open Data API in October 2026 (`scripts/pull_eia930.py`).
-  EIA revises historical values, so the frozen snapshot, not the live API, defines the benchmark; the
-  script reports how far today's API has drifted.
-- **Events and onsets:** from NERC *State of Reliability* reports, the FERC-NERC inquiry
-  reports on Winter Storms Uri and Elliott, CAISO's root cause analysis of August 2020, and
-  operators' own reports and regulatory filings (sources per event in events.yaml and
-  events.md). Where the emergency declaration time is not published, a fallback fixed in
-  advance uses the first load-shed directive, which can place onset after the declaration; a
-  sensitivity check uses the earlier DOE OE-417 start.
-- **Operator notices:** from operators' reports, filings, press releases and contemporaneous
-  news coverage, collected by hand and checked against the sources listed per notice.
-- **Who collected it:** the author. Every time and claim is tied to a cited source.
-
-## Preprocessing
-
-- Signals: forecast error (D - DF), imbalance (D - NG), and seasonal anomalies of D, NG and
-  D - NG (value minus the median of the same hour 1 to 4 weeks earlier). No smoothing, no
-  scaling beyond what each method does. The raw snapshot is kept, so other signal rules can be
-  built from it.
+- **EIA-930.** Pulled from the EIA Open Data API in October 2026 (`scripts/pull_eia930.py`). EIA revises its values after release, so the frozen snapshot, not the live API, defines the benchmark.
+- **Events and onsets.** From NERC's State of Reliability reports, the FERC-NERC reviews of Winter Storms Uri and Elliott, CAISO's review of August 2020, and operators' own reports and filings. Where the declaration time is not published, the first load-shed directive is used, fixed in advance.
+- **Operator notices.** Collected by hand from operators' reports, filings, news releases and news coverage at the time, each tied to its source.
+- **Who collected it?** The author.
 
 ## Uses
 
-- **Intended:** comparing methods that warn of supply-shortfall load sheds from public grid
-  data, at matched alert budgets; testing whether a method's warnings come early enough to
-  matter; adding new methods through either track (scores or alerts).
-- **Not intended:** estimating a method's detection rate in operation (10 events is a case
-  series, not a sample of future emergencies); evaluating detection of transmission or
-  distribution failures (excluded by design); ranking methods on differences of about one
-  event; replacing operators' own situational awareness, which uses far more data.
-- **Known biases and limits:**
-  - Seven of ten events come from two winter storms; the three heat-wave events (one Tier 1,
-    two Tier 2) are the only others. The held-out Tier 1 events share storms with two
-    development events.
-  - Tier 2 depends on public records naming who declared an EEA 3, so it likely misses
-    declarations by smaller Western balancing authorities.
-  - Three events were used to design the shared alert rules; results on them are not
-    independent tests.
-  - The signals are balancing-authority totals: an event in a small part of a very large
-    balancing authority (MISO South within MISO) is diluted.
-  - The replay treats each hourly value as available at its time stamp. Live EIA-930 demand
-    arrives about an hour later, but net generation only by 11 a.m. Eastern the next day, so
-    real-time alerts would come 11 to 35 hours later; results with a one-day delay are reported.
-  - Pretrained models (Chronos-Bolt) may have seen public EIA-930 data; both Tier 2 events
-    predate its release, so neither tests contamination.
-  - The status-quo row covers public notices only; operators' notices to the industry and their
-    false alarms in ordinary years are not compiled.
+- **Intended uses.** Testing whether a method that works from public grid data warns of supply-shortfall load sheds, and whether its warnings come before the operator's own notices, while counting its false alarms on every grid.
+- **Not intended.** Estimating how often a method would catch future emergencies, since 8 events are a case series and not a sample. Detecting transmission or distribution failures, which are excluded by design. Ranking methods that differ by about one event. Replacing an operator's own judgment, which draws on far more data.
+- **Known limits.**
+  - Seven of the 8 events come from two winter storms.
+  - Grid totals do not show generator outages or fuel shortages, and an emergency in a small part of a large grid is diluted.
+  - EIA publishes net generation the next morning and revises values later, so a replay shows more than a method would have seen live.
+  - Onsets are not all the same kind of moment.
+  - The alert rule the baselines share was designed in an earlier release using three of the events.
+  - Operator notices were collected only around load sheds, so their false-alarm rate is unknown.
+- **Responsible use.** Results should be read with the operators' notices beside them. A warning issued outside an operator's own channels can confuse the public, and a method that does well here has been tested on 8 events only.
 
 ## Distribution
 
-- **Where:** https://github.com/gotham29/gridshedwatch, archived on Zenodo with every release
-  (DOI [10.5281/zenodo.23626223](https://doi.org/10.5281/zenodo.23626223)); website
-  https://gotham29.github.io/gridshedwatch.
-- **License:** code MIT; event list, notices, documentation and results CC BY 4.0; EIA-930
-  data U.S. public domain ([DATA_LICENSE.md](../DATA_LICENSE.md)).
+- **Where.** <https://github.com/gotham29/gridshedwatch>, with every release archived on Zenodo (concept DOI 10.5281/zenodo.23626223). Everything can be downloaded without an account.
+- **License.** Code is MIT. The event list, notices, documentation and results are CC BY 4.0. EIA-930 data are U.S. public domain.
 
 ## Maintenance
 
-- **Maintainer:** Sam Heiserman (sam@htm-monitor.com); issues and pull requests on GitHub.
-- **Versioning:** the benchmark version (events, data, rules, scoring) is separate from the
-  package version; a package release never changes a score (CHANGELOG.md). Each new load shed
-  that meets the rule is added in a new benchmark version, scored by the frozen protocol,
-  and earlier versions stay reproducible from their tags.
-- **Errata:** corrections to an onset or a notice are made in a new version, with the change
-  and its source recorded in the change log; old results are not silently rewritten.
-- **Contributions:** new results through pull requests (template in `.github/`); every result
-  is listed.
+- **Maintainer.** Sam Heiserman (sam@htm-monitor.com), through issues and pull requests on GitHub.
+- **Versioning.** Each release freezes its events, data and scoring, and earlier releases stay reproducible from their tags. A package release never changes a score.
+- **New events.** When a new qualifying event happens, I pull and freeze a snapshot within a few days, before most revisions land. The event enters a new release and is scored by the frozen rules against submissions frozen before it.
+- **Corrections.** Made in a new release, with the change and its source recorded in the change log.
+- **Continuity.** The data, events, scorer and frozen submissions are all public on Zenodo, so anyone can rerun the scores, and any group could carry the prospective test on.

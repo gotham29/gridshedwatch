@@ -4,7 +4,8 @@ The benchmark version (events, data, rules, scoring) and the package version are
 a package patch release never changes a score.
 
 
-## Unreleased
+## 1.3.0 (2026-11-28)
+- The release scored in the DMLR paper (protocol v4.0). `docs/datasheet.md` rewritten for it.
 - Duke Energy Progress West (CPLW) masked for Winter Storm Elliott: rolling blackouts near Asheville
   were reported on Dec 24, 2022. Quiet grid-storm pairs go from 76 to 75 and storm-hit quiet grids
   from 26 to 25; `forecast_ladder.csv` and `results/v4.0/baselines.csv` rebuilt. No catch changes.

@@ -17,6 +17,7 @@ a package patch release never changes a score.
 - Alerts are raised when EIA has published the data behind them (`baselines.published`): the day-ahead
   forecast by 10 a.m. Eastern on its own day, demand and net generation by 10 a.m. Eastern the next day.
   This replaces the flat one-day delay; `baselines/imanom.py` no longer shifts its scores.
+- The scorer also reports `skill_storm_hit`, the skill score counting only storm-hit quiet grids.
 - `scripts/paper_table.py forecast_early`: the forecast baseline given each forecast a day earlier, as
   the operators have it (the paper's sensitivity check).
 - The primary numbers are catches a day or more ahead (`caught_day_ahead`, with its seasonal chance

@@ -163,6 +163,7 @@ def score(alerts: dict, chance: bool = True, seed: int = 0) -> dict:
                storm_hit_alerted_pct=round(100 * val[~shed].mean()), storm_hit_n=int((~shed).sum()),
                storm_hit_by_storm=storm_hit_by_storm,
                skill=round(float(val[shed].mean() - every.mean()), 2), skill_by_storm=skill_by_storm,
+               skill_storm_hit=round(float(val[shed].mean() - val[~shed].mean()), 2),
                shed_alerted_pct=round(100 * val[shed].mean()),
                storm_quiet_all_alerted_pct=round(100 * every.mean()), storm_quiet_all_n=len(every))
     if chance:

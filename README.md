@@ -75,6 +75,7 @@ rows are the primary numbers.
 | Caught before the operator's first notice (of 4) | 0.2 | 0 | 0 | 1 |
 | False alarms per year, median / worst grid | 11.6 / 12.3 | 6.9 / 16.2 | 8.8 / 18.6 | 16.0 / 26.5 |
 | Every quiet grid alerted in the storms (of 75) | 25% | 25% | 13% | 32% |
+| Skill score on the 32 storm-hit quiet grids alone | -0.01 | 0.29 | 0.53 | 0.10 |
 | Forecast baseline at about the same rate (caught; a day ahead; skill) | 7; 3; 0.55 | | 7; 3; 0.55 | 7; 5; 0.48 |
 
 Each data-driven baseline gives every hour one score, its percentile among all earlier values since
@@ -147,7 +148,7 @@ Import baseline  (1 seed), protocol v4.0
   load sheds caught      5 of 8 (Aug 2020 heat wave 0, Elliott 2, Uri 3); 0 of 4 before the operator's first notice, 4 before its first public notice
   median lead            64.0 h
   false alarms per year  median grid 8.8, worst grid 18.6 (psco)
-  storm-hit quiet grids  19% alerted (of 32); grids that shed 71%
+  storm-hit quiet grids  19% alerted (of 32); grids that shed 71%; skill on these alone 0.53
   every quiet grid       13% alerted in the storm windows (of 75)
   seasonal chance        moved copies catch 1.09 on average; share doing as well 0.0005; a day ahead 0.99 on average, 0 of 2,000 as many
 

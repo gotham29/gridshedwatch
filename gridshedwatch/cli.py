@@ -122,7 +122,8 @@ def _score_v4(a):
           f"{s['caught_before_public']:g} before its first public notice")
     print(f"  median lead            {s['median_lead_h']} h")
     print(f"  false alarms per year  median grid {s['fa_median']}, worst grid {s['fa_worst']} ({s['fa_worst_grid']})")
-    print(f"  storm-hit quiet grids  {s['storm_hit_alerted_pct']}% alerted (of {s['storm_hit_n']}); grids that shed {s['shed_alerted_pct']}%")
+    print(f"  storm-hit quiet grids  {s['storm_hit_alerted_pct']}% alerted (of {s['storm_hit_n']}); grids that shed {s['shed_alerted_pct']}%; "
+          f"skill on these alone {s['skill_storm_hit']:g}")
     print(f"  every quiet grid       {s['storm_quiet_all_alerted_pct']}% alerted in the storm windows (of {s['storm_quiet_all_n']})")
     if "chance_share" in s:
         print(f"  seasonal chance        moved copies catch {s['chance_mean']} on average; share doing as well {s['chance_share']}; "

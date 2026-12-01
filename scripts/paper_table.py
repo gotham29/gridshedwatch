@@ -5,7 +5,7 @@ Usage: python scripts/paper_table.py [forecast forecast_early import csd random]
 Each baseline gives every hour one score, its percentile among all its earlier values from 2019 on.
 An alert starts at the third hour in a row at or above a threshold (baselines.alert_starts) and is
 raised when EIA has published that hour's data: the day-ahead forecast by 10 a.m. Eastern on its own
-day, demand and net generation by 10 a.m. Eastern the next day (baselines.published). Each threshold is set on 2019 alone, before any
+day, net generation by 10 a.m. Eastern the next day (baselines.published). Each threshold is set on 2019 alone, before any
 event, so that the median grid raises 12 alerts that year, then frozen for 2020 to 2026. Random alerts
 are placed at random hours, 12 a year on each grid, with 20 seeds. Alerts are written in the submission
 format to results/v4.0/alerts/<baseline>.csv, so `gridshedwatch score-alerts` gives the same numbers,

@@ -47,7 +47,7 @@ This datasheet answers the questions of *Datasheets for Datasets* (Gebru et al.,
 ## Maintenance
 
 - **Maintainer.** Sam Heiserman (sam@htm-monitor.com), through issues and pull requests on GitHub.
-- **Versioning.** Each release freezes its events, data and scoring, and earlier releases stay reproducible from their tags. A package release never changes a score.
+- **Versioning.** Each release freezes its events, data and scoring, and earlier releases stay reproducible from their tags. A package patch release never changes a score; corrections come in a new benchmark release.
 - **New events.** When a new qualifying event happens, I pull and freeze a snapshot within a few days, before most revisions land. The event enters a new release and is scored by the frozen rules against submissions frozen before it.
 - **Corrections.** Made in a new release, with the change and its source recorded in the change log.
 - **Continuity.** The data, events, scorer and frozen submissions are all public on Zenodo, so anyone can rerun the scores, and any group could carry the prospective test on.

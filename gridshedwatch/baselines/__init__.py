@@ -130,7 +130,8 @@ PUBLISH_ET_HOUR = 10   # EIA posts each day's files by about 10 a.m. Eastern (EI
 def published(ts, days_late: int) -> np.ndarray:
     """When EIA has published the data behind each hour (UTC timestamps): 10 a.m. Eastern on the hour's
     Eastern date plus `days_late` days. The day-ahead forecast for a day is out that morning
-    (days_late=0); demand and net generation for a day the next morning (days_late=1)."""
+    (days_late=0); net generation for a day the next morning (days_late=1), which the import
+    baseline and early-warning indicator need."""
     et = pd.DatetimeIndex(ts).tz_localize("UTC").tz_convert("America/New_York")
     out = (et.normalize() + pd.Timedelta(days=days_late) + pd.Timedelta(hours=PUBLISH_ET_HOUR))
     return out.tz_convert("UTC").tz_localize(None).to_numpy()

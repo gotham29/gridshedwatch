@@ -18,7 +18,7 @@ from gridshedwatch import benchmark, data, verify
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results" / "v4.0"
 H = pd.Timedelta(hours=1)
-PAPER = "https://doi.org/10.5281/zenodo.24288273"
+PAPER = "https://doi.org/10.5281/zenodo.24288272"
 
 COLS = [("random", "Random (20 seeds)"), ("forecast", "Forecast"), ("import", "Import"),
         ("csd", "Early-warning"), ("forecast_early", "Forecast a day earlier")]

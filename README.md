@@ -160,7 +160,7 @@ Format: [gridshedwatch/alerts.py](https://github.com/gotham29/gridshedwatch/blob
 Earlier protocols, with their fixed alert budget and watch and warning levels, stay available with
 `--version`.
 
-![How one method is scored on one grid](https://raw.githubusercontent.com/gotham29/gridshedwatch/main/docs/img/scoring_example.png)
+![How alerts are scored on grids that shed and on quiet grids, and how the skill score is worked out](https://raw.githubusercontent.com/gotham29/gridshedwatch/main/docs/img/scoring.png)
 
 - Scores track: use the five signals provided (and 2019 for calibration). Alerts track: any data
   available at the time of each alert. Methods that use data beyond the five signals are listed

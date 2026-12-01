@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gotham29.github.io/gridshedwatch/">
 <meta property="og:title" content="GridShedWatch: early warning of rolling blackouts, scored like weather warnings">
-<meta property="og:description" content="All 8 US grid load sheds since 2020, public hourly data, and one fixed scoring procedure any warning method can be run through.">
+<meta property="og:description" content="All 8 US rolling blackouts from supply shortfalls since 2020, 40 quiet grids as controls, public hourly data, and one fixed way to score any warning method.">
 <meta property="og:image" content="https://gotham29.github.io/gridshedwatch/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -117,27 +117,26 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 <div class="hero">
   <div class="eyebrow">Benchmark</div>
   <h1>Early warning of rolling blackouts, scored like weather warnings</h1>
-  <p class="lede">Since 2020, US grid operators have had to cut power for lack of supply eight times. The public was warned beforehand in four. GridShedWatch is a shared test of whether a warning method would have caught them in time: all eight events, public hourly data, and one fixed scoring procedure any method can be run through.</p>
+  <p class="lede">Since 2020, US grid operators have had to cut power for lack of supply eight times. GridShedWatch is a shared test of whether a warning method would have caught them in time. It has all eight load sheds, 40 grids that came through without one, public hourly data, and one fixed way to score any method's alerts.</p>
   <div class="btns">
     <a class="btn primary" href="https://github.com/gotham29/gridshedwatch">Code and data on GitHub</a>
     <a class="btn" href="#submit">Score your method</a>
-    <a class="btn" href="https://medium.com/@sheiser1/grid-emergency-warnings-dont-have-a-scorecard-so-i-built-one-0b504dd4e63c">Read the story</a>
-    <a class="btn" href="https://doi.org/10.5281/zenodo.24288273">Read the paper</a>
+    <a class="btn" href="__PAPER__">Read the paper</a>
   </div>
   <div class="stats">
     <div class="stat"><b>8</b><span>load sheds of 250 MW or more, 2020–2026</span></div>
-    <div class="stat"><b>4 of 8</b><span>had a public notice beforehand</span></div>
-    <div class="stat"><b>11</b><span>reference methods, from rules to a foundation model</span></div>
-    <div class="stat"><b>12 / 2</b><span>watches / warnings per grid per year, for every method</span></div>
+    <div class="stat"><b>40</b><span>quiet grids, as controls</span></div>
+    <div class="stat"><b>4</b><span>baselines, with thresholds set on 2019, before any event</span></div>
+    <div class="stat"><b>0</b><span>baselines that catch every load shed a day ahead</span></div>
   </div>
 </div>
 
 <section id="takeaway">
   <h2>What it shows so far</h2>
   <div class="findings">
-    <div class="finding"><b>The operators' own forecast is the bar.</b>Alerting when a grid's day-ahead demand forecast is unusual for the season watches all 8 load sheds, about 16 hours ahead. Public data warn of these emergencies mostly through the forecast weather.</div>
-    <div class="finding"><b>Telling a shortfall from a cold week is the open problem.</b>That forecast also alerts on every equally cold grid that coped. Four learned methods beat chance, and some are more selective, but on few grids.</div>
-    <div class="finding"><b>Speed matters.</b>Public net generation arrives the next morning, and a day late no method is shown to beat chance. With lag-free data, such as an operator's own real-time feeds, the replay results are the relevant ones.</div>
+    <div class="finding"><b>The operators' forecast catches nearly every load shed, but late.</b>A baseline built on the operators' own day-ahead demand forecast catches 7 of the 8, but only 2 a day or more ahead, since EIA posts each forecast on the morning of the day it covers. Given the same forecasts a day earlier, as the operators have them, it catches all 8, 7 a day ahead.</div>
+    <div class="finding"><b>Imports warn earlier, on fewer events.</b>A baseline that watches how much a grid leans on imports catches 4 a day or more ahead from public data, more than its copies moved to any of five other years, and alerts on half as many of the grids a storm spared. But it misses 3 load sheds.</div>
+    <div class="finding"><b>The open problem.</b>No baseline catches every load shed a day ahead while staying quiet on the grids the storm spared.</div>
   </div>
 </section>
 
@@ -153,45 +152,39 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
       </ul></div>
     <div class="card"><h3>What GridShedWatch adds</h3>
       <ul class="tight">
-        <li>Every qualifying load shed since 2020, chosen by a stated rule, not by hand.</li>
-        <li>The same data, rules and alert budget for every method, so only the method differs.</li>
-        <li>Baselines to beat: chance in the same season, the operators' own demand forecast, and their public notices.</li>
+        <li>Every qualifying load shed since 2020, chosen by a stated rule, and 40 grids with none as controls.</li>
+        <li>One scorer for any method's alert times, with lead time, false alarms, a skill score and a test against seasonal luck.</li>
+        <li>Four baselines to beat, each with its threshold set on 2019 and its alerts raised only once EIA has published the data.</li>
       </ul></div>
   </div>
 </section>
 
 <section id="scoring">
   <h2>How it is scored</h2>
-  <p class="sub">The National Weather Service scores every warning on three numbers read together: events warned in advance, lead time, and false alarms. GridShedWatch asks the same of grid warnings, at two levels.</p>
-  <div class="cols">
-    <div class="card"><span class="tag watch">Watch</span><h3>Something unusual is building</h3>
-      <p>About one a month per grid. Counts if an alert starts in the 7 days before the load shed begins.</p></div>
-    <div class="card"><span class="tag warn">Warning</span><h3>Act now</h3>
-      <p>Two a year per grid. Counts if it starts in the 7 days before onset; warnings in the first 48 hours of the emergency are reported separately.</p></div>
-  </div>
-  <div class="chart scroll" style="margin-top:16px"><svg id="windows" viewBox="0 0 940 120" style="min-width:560px" role="img" aria-label="Scoring windows: watch from 7 days before onset to onset; warning from 7 days before to 48 hours after"></svg></div>
-  <h3>The rules every method shares</h3>
+  <p class="sub">The National Weather Service scores its warnings on three numbers read together, namely how many events were warned in advance, how much notice people got, and how many warnings were false alarms. GridShedWatch asks the same of grid alerts.</p>
+  <img src="img/scoring.png" alt="How alerts are scored on grids that shed and on quiet grids, and how the skill score is worked out" style="width:100%;max-width:940px;display:block;margin:8px 0 6px">
   <ul class="tight">
-    <li><b>A method only scores each hour.</b> For each of five signals from EIA-930 (demand forecast error, net imports, and seasonal anomalies of demand, net generation and net imports) it says how unusual the hour is, from 0 to 1, using data up to that hour only.</li>
-    <li><b>One shared rule turns scores into alerts.</b> Both signal groups must be unusual at once and stay so for a few hours. The rule is the same for every method.</li>
-    <li><b>Same alert budget, set without the events.</b> Each method's threshold is set on 19 grids that never had an emergency, so that a typical one gets 12 watches and 2 warnings a year. No event grid is seen.</li>
-    <li><b>Read against chance, in the same season.</b> Each method's own alerts are moved, all grids together, by whole years plus up to 15 days, 2,000 times, so a method can't pass by alerting a lot in winter. False alarms are counted on 20 more grids that never had an emergency.</li>
+    <li><b>A catch</b> is an alert that starts in the 7 days before a load shed. The primary count is the load sheds caught a day or more ahead.</li>
+    <li><b>The skill score</b> is the share of grids that shed with an alert in the week before, minus the share of quiet grids alerted at any time during the same storm. It covers Uri and Elliott, with 7 grids that shed and 75 quiet grid-storm pairs (40 quiet grids in each storm, less 5 that had a masked emergency in Elliott). It works the same for any method.</li>
+    <li><b>False alarms</b> are counted per grid per year, away from load sheds. Alerts within 24 hours of a run's first alert count once.</li>
+    <li><b>Seasonal luck</b> is checked by moving the method's own alerts by one to five years, plus or minus 15 days, 2,000 times. A method that alerts a lot every winter catches as much in the moved copies.</li>
+    <li>Alerts must come only from data available at the time.</li>
   </ul>
-  <p class="note">Full protocol: <a href="https://github.com/gotham29/gridshedwatch/blob/main/docs/protocol_v3.md">docs/protocol_v3.md</a>.</p>
+  <p class="note">Full rules: <a href="https://github.com/gotham29/gridshedwatch/blob/main/docs/scoring.md">docs/scoring.md</a>.</p>
 </section>
 
 <section id="events">
   <h2>The eight events</h2>
-  <p class="sub">Every operator-initiated load shed caused by too little supply in a grid that reports to EIA-930, January 2020 to September 2026, of at least 250 MW at its worst. Three events were used to design the shared rules; five were held out and scored once.</p>
-  <div class="scroll"><table class="tbl" id="evtable"><thead><tr><th>Event</th><th>Grid</th><th class="n">Shed at worst</th><th>Onset (local)</th><th>Split</th></tr></thead><tbody></tbody></table></div>
+  <p class="sub">Every load shed of at least 250 MW in NERC's and DOE's records caused by a supply shortfall in a US balancing authority, January 2020 to September 2026.</p>
+  <div class="scroll"><table class="tbl" id="evtable"><thead><tr><th>Event</th><th>Grid</th><th class="n">Shed at worst</th><th>Onset (local)</th></tr></thead><tbody></tbody></table></div>
   <p class="note">Selection rule, onsets and exclusions: <a href="https://github.com/gotham29/gridshedwatch/blob/main/docs/events.md">docs/events.md</a>.</p>
 
   <h3 style="margin-top:34px">What the operators said beforehand</h3>
-  <p class="sub">Every notice each operator issued in the week before its load shed. Public notices (aimed at customers) are the status-quo baseline: they count as a watch if issued before onset.</p>
+  <p class="sub">Every notice the operators issued in the week before each load shed. ERCOT, CAISO, SPP and MISO issued notices, often days ahead. None was found from the Elliott operators. Notices are shown as context, not scored.</p>
   <div class="chart scroll"><svg id="timeline" viewBox="0 0 990 400" style="min-width:620px" role="img" aria-label="Timeline of operator notices before each load shed"></svg>
     <div class="legend">
       <span><i style="width:10px;height:10px;border-radius:50%;background:var(--watch)"></i>public notice</span>
-      <span><i style="width:10px;height:10px;border-radius:50%;background:var(--faint)"></i>notice to the industry</span>
+      <span><i style="width:10px;height:10px;border-radius:50%;background:var(--faint)"></i>other notice</span>
       <span><i style="width:10px;height:10px;border-radius:50%;border:1.5px solid var(--faint)"></i>only the day is published</span>
       <span><i style="width:2px;height:12px;background:var(--warn)"></i>load shed begins</span>
     </div></div>
@@ -200,55 +193,37 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 
 <section id="results">
   <h2>Results</h2>
-  <p class="sub">Eleven reference methods, from an operator-style rule to a time-series foundation model, and a weather control built only on the operators' own day-ahead demand forecast. All at the same alert budget, with data replayed as it happened. Warnings are counted before onset.</p>
-  <div class="toggle" role="group" aria-label="Alert level"><button data-lv="watch" aria-pressed="true">Watches</button><button data-lv="warning" aria-pressed="false">Warnings</button></div>
-  <div class="chart scroll"><svg id="dots" viewBox="0 0 940 300" style="min-width:600px" role="img" aria-label="Events caught by each method"></svg>
-    <div class="legend">
-      <span><i style="width:10px;height:10px;border-radius:50%;background:var(--accent)"></i>events caught (of 8)</span>
-      <span><i style="width:24px;height:3px;background:var(--accent-soft)"></i>exact 95% interval</span>
-      <span><i style="width:2px;height:12px;background:var(--chance)"></i>caught by chance</span>
-    </div></div>
+  <p class="sub">The four baselines, scored by <code>gridshedwatch score-alerts</code> (protocol v4.0). The first and third rows are the primary numbers. The last column is the forecast baseline given each forecast a day earlier, as the operators have them.</p>
+  <div class="scroll"><table class="tbl" id="restable"><thead></thead><tbody></tbody></table></div>
+  <p>Each data-driven baseline gives every hour a score, its percentile among all earlier values since 2019, and an alert starts at the third hour in a row at or above a threshold. The forecast baseline watches the operators' day-ahead demand forecast, the import baseline how much a grid leans on imports, and the early-warning indicator five standard signs of a system nearing a tipping point. Each threshold is set on 2019 alone, so that the median grid raises 12 alerts that year. Each alert is raised once EIA has published the hour's data, the day's forecast by 10 a.m. Eastern that day and demand and net generation by 10 a.m. Eastern the next day. Random alerts fall at random hours, 12 a year on each grid.</p>
 
-  <h3 style="margin-top:34px">Event by event</h3>
-  <p class="sub" id="heatsub">Share of runs that caught each event, with the median lead time in hours. Seeded methods have five seeds each.</p>
-  <div class="chart scroll"><svg id="heat" viewBox="0 0 940 300" style="min-width:640px" role="img" aria-label="Which method caught which event"></svg></div>
-
-  <h3 style="margin-top:34px">Full table</h3>
-  <div class="scroll"><table class="tbl" id="lbtable"><thead></thead><tbody></tbody></table></div>
-  <p class="note">With eight events, differences of about one event are not meaningful. Per-event and per-seed results: <a href="https://github.com/gotham29/gridshedwatch/tree/main/results/v3.0">results/v3.0</a>.</p>
+  <h3 style="margin-top:34px">Hours of warning, load shed by load shed</h3>
+  <div class="scroll"><table class="tbl" id="leadtable"><thead></thead><tbody></tbody></table></div>
+  <p class="note">Eight load sheds from three storms can show whether a method carries warning, not rank close methods. The alerts and the full table: <a href="https://github.com/gotham29/gridshedwatch/tree/main/results/v4.0">results/v4.0</a>.</p>
 </section>
 
 <section id="submit">
   <h2>Add your method</h2>
-  <p class="sub">Two ways in. Both are scored the same way, at the same alert budget.</p>
-  <div class="cols">
-    <div class="card"><h3>Scores track</h3>
-      <p style="margin:0">The controlled comparison. Your method scores how unusual each of the five signals is, every hour. The shared rules, the budget step and the scoring are done for you, so it cannot be tuned toward the eight events.</p></div>
-    <div class="card"><h3>Alerts track</h3>
-      <p style="margin:0">Any method that decides on its own when to alert: a rule, a classifier, a weather-based model, a forecaster's judgment. List when each watch and warning started. Any data available at the time is allowed.</p></div>
-  </div>
-<h3 style="margin-top:28px">A worked example, in three steps</h3>
-  <p>Say your method is a simple rule of your own: raise a watch when demand has run unusually far above its forecast for three hours, and a warning when it has done so badly for six (<a href="https://github.com/gotham29/gridshedwatch/blob/main/examples/my_alerts.py">examples/my_alerts.py</a>).</p>
-  <p><b>1. Run it over the data and write down when each alert started,</b> one line per alert (add a <code>seed</code> column if your method is random):</p>
-<pre>grid,level,start_utc
-tx,watch,2021-02-09 12:00
-tx,warning,2021-02-09 21:00
-duk,watch,2022-12-24 00:00
+  <p class="sub">Any method that decides when to raise an alert can be scored, whether a rule, a classifier, a weather-based model or a forecaster's judgment.</p>
+  <p><b>1. List when each alert started,</b> in UTC, one line per alert, for all 48 grids (add a <code>seed</code> column if your method is random). Template: <a href="https://github.com/gotham29/gridshedwatch/blob/main/examples/my_alerts.py">examples/my_alerts.py</a>.</p>
+<pre>grid,start_utc
+tx,2021-02-09 12:00
+duk,2022-12-24 00:00
 ...</pre>
   <p><b>2. Score it:</b></p>
 <pre>pip install gridshedwatch
 gridshedwatch score-alerts my_alerts.csv --name "My rule"</pre>
-  <p><b>3. Read the result:</b></p>
-<pre>                     method  watches (of 8)  by chance       p  warnings before onset  median watch lead (h)  quiet grids: median / 90th pct / worst
-                   LightGBM             7.2       2.21  0.0055                    6.0                   43.0                            16 / 33 / 63
-...
-              Random scores             1.0       1.77  0.9730                    0.2                   65.0                            12 / 13 / 14
-                    my_rule             3.0       1.40  0.1439                    1.0                  131.0                               4 / 7 / 10</pre>
-  <p>Your method appears under the 11 reference methods, scored by the same code. This rule watched 3 of the 8 load sheds where chance gives 1.4: not enough to beat chance. A method in the scores track hands over its hourly scores instead (<code>my_scores/s0/&lt;grid&gt;.csv</code>, columns <code>p_&lt;signal&gt;</code> in [0, 1]) and runs <code>gridshedwatch score my_scores</code>; template: <a href="https://github.com/gotham29/gridshedwatch/blob/main/examples/my_method.py">examples/my_method.py</a>.</p>
+  <p><b>3. Read the result.</b> Here is the import baseline's:</p>
+<pre>  primary comparison     4 of 8 caught a day or more ahead; skill 0.58
+  load sheds caught      5 of 8 (Aug 2020 heat wave 0, Elliott 2, Uri 3)
+  median lead            64.0 h
+  false alarms per year  median grid 8.8, worst grid 18.6 (psco)
+  every quiet grid       13% alerted in the storm windows (of 75)
+  seasonal chance        a day ahead 0.99 on average, 0 of 2,000 as many
+  forecast baseline at a similar rate: caught 7 of 8, 3 a day ahead, skill 0.55</pre>
   <ul class="tight">
-    <li>The budget: about 12 watches and 2 warnings per grid per year on a typical calibration grid, the same for both tracks. List alerts for all 48 grids; a grid left out counts as raising none.</li>
-    <li>Every reference method's alerts are published in the alerts format (<code>results/v3.0/methods/&lt;method&gt;/alerts.csv</code>); scoring that file reproduces its row.</li>
-    <li>To be listed, open a pull request with your scores or alerts, the code that made them, the <code>--json</code> output, and short answers on the data used and, for the alerts track, which events you looked at while developing. Every result is added, including ones that beat the reference methods. Methods that use extra data, such as weather, are listed separately.</li>
+    <li>Alerts should come only from data available at the time. If your method fits parameters, say which period it was fit on. Leave-one-storm-out results are the fairest check.</li>
+    <li>To be listed, open a pull request with your alerts, the code that made them, the <code>--json</code> output, and short answers on the data used and which events you looked at while developing. Every result is added.</li>
   </ul>
 </section>
 
@@ -256,21 +231,21 @@ gridshedwatch score-alerts my_alerts.csv --name "My rule"</pre>
   <h2>Limits</h2>
   <ul class="tight">
     <li>Eight events, seven from two storms (Uri and Elliott). One storm of a new kind could change the picture.</li>
-    <li>Three events shaped the shared rule; five were held out, but they share storms with the three.</li>
-    <li>Reference methods see only five signals from EIA-930: no weather, outage or market data, and nothing that shows lost generation directly. Net generation arrives the next morning in real time. The alerts track is open to methods that use more, or faster, data.</li>
-    <li>Operators' own notices to the industry often came days ahead; their false alarms in ordinary years are not yet compiled.</li>
+    <li>The baselines see only EIA-930, with no weather, outage or market data. Demand and net generation are published the next morning.</li>
+    <li>EIA revises its data. The benchmark scores a frozen snapshot.</li>
+    <li>Operator notices come from public reports, so the list may be incomplete, and their false alarms in ordinary years are unknown.</li>
   </ul>
-  <p>GridShedWatch grows as new events happen: each load shed that meets the rule is added in a new release and scored by the frozen protocol.</p>
+  <p>GridShedWatch grows as new events happen. Each load shed that meets the rule is added in a new release and scored by the frozen protocol.</p>
 </section>
 
 <section id="cite">
   <h2>Cite</h2>
 <pre>Paper: Heiserman, S. (2026). GridShedWatch: A Benchmark for Early Warning of Rolling Blackouts.
-Zenodo (preprint). https://doi.org/10.5281/zenodo.24288273
+Zenodo (preprint). __PAPER__
 
 Code: Heiserman, S. (2026). GridShedWatch: a benchmark for early warning of rolling blackouts
-(Version 1.2.0). Zenodo. https://doi.org/10.5281/zenodo.23626223</pre>
-  <p class="note">Code: MIT. Event list, timelines, documentation and results: CC BY 4.0. EIA-930 data: U.S. public domain. HTM's entry is run with <a href="https://htm-monitor.com/grid">htm-monitor</a>, scored like any other submission.</p>
+(Version 1.3.0). Zenodo. https://doi.org/10.5281/zenodo.23626223</pre>
+  <p class="note">Code: MIT. Event list, timelines, documentation and results: CC BY 4.0. EIA-930 data: U.S. public domain.</p>
 </section>
 </main>
 <footer><div class="wrap">GridShedWatch · <a href="https://github.com/gotham29/gridshedwatch">github.com/gotham29/gridshedwatch</a> · Data: U.S. EIA Hourly Electric Grid Monitor (EIA-930)</div></footer>
@@ -293,29 +268,12 @@ const short = {tx:"Texas", ca:"California", tva:"TVA", spp:"SPP", miso:"MISO Sou
 const fmt = (x, d = 1) => x == null ? "–" : (Math.round(x * 10 ** d) / 10 ** d).toString();
 const evs = D.events;
 
-/* scoring windows */
-(function () {
-  const s = document.getElementById("windows"), L = 150, R = 900, h0 = -192, h1 = 72;
-  const X = h => L + (h - h0) / (h1 - h0) * (R - L);
-  for (let d = -7; d <= 3; d++) { const x = X(d * 24);
-    el("line", {x1: x, x2: x, y1: 14, y2: 96, stroke: "var(--grid)"}, s);
-    txt(s, x, 112, d === 0 ? "onset" : (d > 0 ? "+" : "") + d + " d", {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"}); }
-  [["watch", "Watch", 22, "var(--watch-soft)", "var(--watch)"], ["warning", "Warning", 58, "var(--warn-soft)", "var(--warn)"]].forEach(([k, lab, y, f, c]) => {
-    const [b, a] = D.window[k];
-    el("rect", {x: X(-b), y, width: X(a) - X(-b), height: 26, rx: 4, fill: f, stroke: c}, s);
-    txt(s, L - 14, y + 18, lab, {"text-anchor": "end", "font-size": 14, "font-weight": 600});
-    txt(s, X(-b) + 10, y + 18, k === "watch" ? "7 days before onset" : "7 days before to 48 h after", {"font-size": 13, fill: c});
-  });
-  el("line", {x1: X(0), x2: X(0), y1: 10, y2: 96, stroke: "var(--warn)", "stroke-width": 2}, s);
-})();
-
 /* events table */
 (function () {
   const tb = document.querySelector("#evtable tbody");
   evs.forEach(e => { const tr = document.createElement("tr");
     tr.innerHTML = `<td><b>${e.title}</b><br><span style="color:var(--muted);font-size:13px">${e.tagline}</span></td><td>${e.name}</td>` +
-      `<td class="n">${e.shed_mw.toLocaleString()} MW</td><td style="white-space:nowrap">${e.onset_local}</td>` +
-      `<td><span class="tag ${e.split === "held-out" ? "ho" : "dev"}">${e.split}</span></td>`;
+      `<td class="n">${e.shed_mw.toLocaleString()} MW</td><td style="white-space:nowrap">${e.onset_local}</td>`;
     tb.appendChild(tr); });
 })();
 
@@ -328,7 +286,7 @@ const evs = D.events;
   for (let d = -7; d <= 1; d++) { const x = X(d * 24);
     el("line", {x1: x, x2: x, y1: top - 10, y2: top + row * evs.length - 10, stroke: "var(--grid)"}, s);
     txt(s, x, H - 6, d === 0 ? "onset" : (d > 0 ? "+" : "") + d + " d", {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"}); }
-  txt(s, X(h0) + 6, top - 14, "watch window (7 days)", {"font-size": 11.5, fill: "var(--watch)"});
+  txt(s, X(h0) + 6, top - 14, "the week before", {"font-size": 11.5, fill: "var(--watch)"});
   evs.forEach((e, i) => { const y = top + i * row + 12;
     txt(s, L - 14, y - 1, short[e.grid], {"text-anchor": "end", "font-size": 14, "font-weight": 600});
     txt(s, L - 14, y + 14, e.storm.replace("Aug 2020 heat wave", "Heat 2020"), {"text-anchor": "end", "font-size": 11.5, fill: "var(--muted)"});
@@ -348,75 +306,19 @@ const evs = D.events;
 })();
 
 /* results */
-let LV = "watch";
-const rows = () => [{id: "operators", name: "Operators (public notices)", family: "Status quo", watch: {caught: D.operators.caught, lead: D.operators.lead, held_out: D.operators.held_out}}].concat(D.methods);
-function dots() {
-  const s = document.getElementById("dots"); clear(s);
-  const list = rows().filter(r => LV === "watch" || r.id !== "operators");
-  const L = 240, R = 690, top = 34, row = 40, H = top + row * list.length + 30;
-  s.setAttribute("viewBox", `0 0 940 ${H}`);
-  const X = v => L + v / 8 * (R - L);
-  for (let v = 0; v <= 8; v++) { el("line", {x1: X(v), x2: X(v), y1: top - 12, y2: top + row * list.length - 10, stroke: "var(--grid)"}, s);
-    txt(s, X(v), H - 8, v, {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"}); }
-  txt(s, (L + R) / 2, top - 18, "events caught (of 8)", {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"});
-  txt(s, 760, top - 18, "median lead", {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"});
-  txt(s, 870, top - 18, "false alarms", {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"});
-  list.forEach((r, i) => { const m = r[LV], y = top + i * row + 6;
-    txt(s, 16, y - 2, r.name.replace(" (htm-monitor)", "").replace(" (zero-shot)", "").replace(" (public notices)", ""), {"font-size": 14.5, "font-weight": 600});
-    txt(s, 16, y + 14, r.family, {"font-size": 11.5, fill: "var(--muted)"});
-    if (m.ci) el("rect", {x: X(m.ci[0]), y: y - 2, width: Math.max(2, X(m.ci[1]) - X(m.ci[0])), height: 8, rx: 4, fill: "var(--accent-soft)"}, s);
-    if (m.chance != null) el("line", {x1: X(m.chance), x2: X(m.chance), y1: y - 7, y2: y + 11, stroke: "var(--chance)", "stroke-width": 2}, s);
-    const c = r.id === "operators" ? "var(--watch)" : "var(--accent)";
-    const dot = el("circle", {cx: X(m.caught), cy: y + 2, r: 7, fill: c, stroke: "var(--panel)", "stroke-width": 2}, s);
-    txt(s, X(m.caught) + 12, y + 7, fmt(m.caught), {"font-size": 13, "font-weight": 600, fill: c});
-    txt(s, 760, y + 7, m.lead == null ? "–" : Math.round(m.lead) + " h", {"text-anchor": "middle", "font-size": 13.5});
-    txt(s, 870, y + 7, m.far == null ? "–" : Math.round(m.far * 100) + "%", {"text-anchor": "middle", "font-size": 13.5});
-    hover(dot, `<b>${r.name}</b><br>${fmt(m.caught)} of 8 caught` + (m.ci ? ` [${m.ci[0]}–${m.ci[1]}]` : "") +
-      `<br>held-out: ${fmt(m.held_out)} of 5` + (m.chance != null ? `<br>by chance: ${m.chance}` : "") +
-      (m.setting ? `<br>setting: ${m.setting}` : "") + (r.seeds > 1 ? `<br>mean of ${r.seeds} seeds` : ""));
-  });
-}
-function heat() {
-  const s = document.getElementById("heat"); clear(s);
-  const list = rows().filter(r => LV === "watch" || r.id !== "operators");
-  const L = 190, top = 58, cw = 100, ch = 40, H = top + ch * list.length + 14;
-  s.setAttribute("viewBox", `0 0 ${L + cw * 8 + 20} ${H}`);
-  const order = ["ca", "tx", "spp", "miso", "tva", "duk", "cple", "lgee"];
-  const groups = [["Heat 2020", 0, 1], ["Uri, Feb 2021", 1, 4], ["Elliott, Dec 2022", 4, 8]];
-  groups.forEach(([g, a, b]) => { el("line", {x1: L + a * cw + 4, x2: L + b * cw - 4, y1: 18, y2: 18, stroke: "var(--line)"}, s);
-    txt(s, L + (a + b) / 2 * cw, 13, g, {"text-anchor": "middle", "font-size": 12, fill: "var(--muted)"}); });
-  order.forEach((g, j) => { const e = evs.find(x => x.grid === g);
-    txt(s, L + j * cw + cw / 2, 38, short[g], {"text-anchor": "middle", "font-size": 12, "font-weight": 600});
-    txt(s, L + j * cw + cw / 2, 52, e.split === "held-out" ? "held-out" : "dev", {"text-anchor": "middle", "font-size": 10.5, fill: e.split === "held-out" ? "var(--accent)" : "var(--faint)"}); });
-  list.forEach((r, i) => { const y = top + i * ch;
-    txt(s, 10, y + ch / 2 + 5, r.name.replace(" (htm-monitor)", "").replace(" (zero-shot)", "").replace(" (public notices)", ""), {"font-size": 13.5, "font-weight": 600});
-    order.forEach((g, j) => { const c = D.cells[`${r.id}|${g}|${LV}`]; if (!c) return;
-      const x = L + j * cw;
-      const rect = el("rect", {x: x + 2, y: y + 2, width: cw - 4, height: ch - 4, rx: 4, fill: c.frac > 0 ? (r.id === "operators" ? "var(--watch)" : "var(--cell1)") : "var(--cell0)", "fill-opacity": c.frac > 0 ? .18 + .82 * c.frac : 1}, s);
-      const dark = c.frac >= .6;
-      const lab = c.frac === 0 ? "–" : (c.lead == null ? "during" : Math.round(c.lead) + " h");
-      txt(s, x + cw / 2, y + ch / 2 + (c.n > 1 && c.frac > 0 ? 0 : 5), lab, {"text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: dark ? "var(--panel)" : "var(--ink)", "pointer-events": "none"});
-      if (c.n > 1 && c.frac > 0) txt(s, x + cw / 2, y + ch / 2 + 13, `${Math.round(c.frac * c.n)}/${c.n} runs`, {"text-anchor": "middle", "font-size": 10.5, fill: dark ? "var(--panel)" : "var(--muted)", "pointer-events": "none"});
-      hover(rect, `<b>${r.name}</b>, ${evs.find(x => x.grid === g).name}<br>` + (c.frac === 0 ? "missed" : `caught in ${Math.round(c.frac * c.n)} of ${c.n} run${c.n > 1 ? "s" : ""}` + (c.lead != null ? `<br>median lead ${Math.round(c.lead)} h` : "<br>only after the load shed began")));
-    });
-  });
-  document.getElementById("heatsub").textContent = (LV === "watch" ? "Watches: " : "Warnings: ") +
-    "share of runs that caught each event, with the median lead time in hours" + (LV === "warning" ? " (\"during\": the warning came only after the load shed began, which still counts)" : "") + ". Seeded methods have five seeds each.";
-}
-function table() {
-  const th = document.querySelector("#lbtable thead"), tb = document.querySelector("#lbtable tbody");
-  th.innerHTML = `<tr><th>Method</th><th class="n">Watches caught</th><th class="n">held-out (of 5)</th><th class="n">lead</th><th class="n">Warnings caught</th><th class="n">held-out (of 5)</th><th class="n">False alarm ratio<br>watch / warning</th></tr>`;
-  tb.innerHTML = "";
-  rows().forEach(r => { const w = r.watch, a = r.warning || {};
-    const cell = m => m.caught == null ? "–" : `<b>${fmt(m.caught)}</b>` + (m.ci ? ` <span style="color:var(--muted)">[${m.ci[0]}–${m.ci[1]}]</span>` : "");
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${r.name}</td><td class="n">${cell(w)}</td><td class="n">${fmt(w.held_out)}</td><td class="n">${w.lead == null ? "–" : Math.round(w.lead) + " h"}</td>` +
-      `<td class="n">${cell(a)}</td><td class="n">${fmt(a.held_out)}</td><td class="n">${w.far == null ? "–" : Math.round(w.far * 100) + "% / " + Math.round(a.far * 100) + "%"}</td>`;
-    tb.appendChild(tr); });
-}
-document.querySelectorAll(".toggle button").forEach(b => b.addEventListener("click", () => {
-  LV = b.dataset.lv; document.querySelectorAll(".toggle button").forEach(x => x.setAttribute("aria-pressed", x === b)); dots(); heat(); }));
-dots(); heat(); table();
+(function () {
+  const T = D.table;
+  document.querySelector("#restable thead").innerHTML = "<tr><th></th>" + T.cols.map(c => `<th class="n">${c}</th>`).join("") + "</tr>";
+  document.querySelector("#restable tbody").innerHTML = T.rows.map(r =>
+    `<tr><td>${r.primary ? "<b>" + r.label + "</b>" : r.label}</td>` + r.cells.map(c => `<td class="n">${r.primary ? "<b>" + c + "</b>" : c}</td>`).join("") + "</tr>").join("");
+  const order = ["ca", "tx", "spp", "miso", "tva", "lgee", "duk", "cple"];
+  const h = x => x == null ? "none" : x;
+  document.querySelector("#leadtable thead").innerHTML = `<tr><th>Load shed</th><th class="n">Public notice</th><th class="n">Any notice</th>` +
+    D.lead_cols.map(c => `<th class="n">${c[1]}</th>`).join("") + "</tr>";
+  document.querySelector("#leadtable tbody").innerHTML = order.map(g => { const e = evs.find(x => x.grid === g);
+    return `<tr><td>${short[g]}, ${e.storm.replace("Aug 2020 heat wave", "Aug 2020")}</td><td class="n">${h(e.first_public)}</td><td class="n">${h(e.first_any)}</td>` +
+      D.lead_cols.map(c => { const v = D.leads[c[0]][g]; return `<td class="n">${v == null ? "missed" : v}</td>`; }).join("") + "</tr>"; }).join("");
+})();
 </script>
 </body>
 </html>
